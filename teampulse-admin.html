@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>iKON Admin | TeamPulse™ Client Portal</title>
+<!-- EmailJS SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+    :root {
+      --primary: #0f2d52; --primary-mid: #1a4a7a;
+      --accent: #e8a020; --accent2: #f0c040;
+      --light: #f5f7fa; --white: #ffffff;
+      --text: #1a202c; --muted: #64748b; --border: #e2e8f0;
+      --success: #16a34a; --danger: #dc2626; --warning: #d97706; --purple: #7c3aed;
+      --card-shadow: 0 4px 28px rgba(15,45,82,0.10);
+      --card-shadow-lg: 0 8px 40px rgba(15,45,82,0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, Arial, sans-serif; background: var(--light); color: var(--text); min-height: 100vh; }
+
+    /* HEADER */
+    header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-mid) 100%); color: white; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 16px rgba(0,0,0,0.22); }
+    .header-inner { max-width: 1200px; margin: 0 auto; padding: 13px 28px; display: flex; align-items: center; gap: 14px; }
+    .brand-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 900; color: white; flex-shrink: 0; }
+    .brand-name { font-size: 1.15rem; font-weight: 800; }
+    .brand-name span { color: var(--accent); }
+    .brand-tag { font-size: 0.68rem; opacity: 0.62; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 1px; }
+    .header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .admin-badge { background: rgba(232,160,32,0.2); border: 1px solid rgba(232,160,32,0.4); color: var(--accent2); border-radius: 6px; padding: 4px 11px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .logout-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 8px; padding: 6px 13px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .logout-btn:hover { background: rgba(255,255,255,0.22); }
+
+    /* LAYOUT */
+    .layout { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 64px); }
+
+    /* SIDEBAR */
+    .sidebar { background: var(--white); border-right: 1px solid var(--border); padding: 20px 0; position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto; }
+    .sidebar-label { font-size: 0.67rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 16px 5px; }
+    .nav-item { display: flex; align-items: center; gap: 9px; padding: 9px 14px; border-radius: 9px; font-size: 0.86rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.18s; margin: 1px 10px; border: none; background: none; width: calc(100% - 20px); text-align: left; }
+    .nav-item:hover { background: var(--light); color: var(--primary); }
+    .nav-item.active { background: rgba(15,45,82,0.08); color: var(--primary); font-weight: 700; }
+    .nav-item .ni { font-size: 1rem; width: 20px; text-align: center; }
+    .sidebar-divider { height: 1px; background: var(--border); margin: 10px 14px; }
+    .sidebar-footer { padding: 14px 16px; font-size: 0.73rem; color: var(--muted); line-height: 1.6; }
+
+    /* MAIN */
+    .main { padding: 28px 28px 60px; overflow-y: auto; max-width: 1100px; }
+
+    /* PAGE HEADER */
+    .page-header { margin-bottom: 24px; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .page-header h1 { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 3px; }
+    .page-header p { font-size: 0.87rem; color: var(--muted); }
+
+    /* STAT CARDS */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    .stat-card { background: var(--white); border-radius: 13px; box-shadow: var(--card-shadow); padding: 18px 20px; display: flex; align-items: center; gap: 14px; }
+    .stat-icon { width: 46px; height: 46px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+    .stat-val { font-size: 1.7rem; font-weight: 800; color: var(--primary); line-height: 1; }
+    .stat-lbl { font-size: 0.76rem; color: var(--muted); font-weight: 600; margin-top: 3px; }
+    .stat-delta { font-size: 0.73rem; font-weight: 700; margin-top: 3px; }
+    .delta-up { color: var(--success); } .delta-down { color: var(--danger); }
+
+    /* CARDS */
+    .card { background: var(--white); border-radius: 15px; box-shadow: var(--card-shadow); padding: 26px; margin-bottom: 22px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--primary); }
+    .card-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    /* BUTTONS */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 9px; font-size: 0.86rem; font-weight: 700; cursor: pointer; border: none; transition: all 0.2s; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-mid)); color: white; box-shadow: 0 3px 12px rgba(15,45,82,0.22); }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 5px 18px rgba(15,45,82,0.30); }
+    .btn-accent { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; box-shadow: 0 3px 12px rgba(232,160,32,0.25); }
+    .btn-accent:hover { transform: translateY(-1px); }
+    .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+    .btn-outline:hover { background: var(--primary); color: white; }
+    .btn-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+    .btn-danger:hover { background: var(--danger); color: white; }
+    .btn-success { background: #f0fdf4; color: var(--success); border: 1px solid #bbf7d0; }
+    .btn-success:hover { background: var(--success); color: white; }
+    .btn-ghost { background: var(--light); color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--border); color: var(--text); }
+    .btn-sm { padding: 5px 12px; font-size: 0.78rem; }
+    .btn-purple { background: #f3e8ff; color: var(--purple); border: 1px solid #ddd6fe; }
+    .btn-purple:hover { background: var(--purple); color: white; }
+
+    /* FORM */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 0.8rem; font-weight: 700; color: var(--primary); }
+    .form-group input, .form-group select, .form-group textarea { padding: 9px 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 0.9rem; color: var(--text); background: var(--white); transition: border-color 0.2s, box-shadow 0.2s; outline: none; font-family: inherit; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,45,82,0.07); }
+    .form-group textarea { resize: vertical; min-height: 76px; }
+    .required-star { color: var(--danger); }
+    .form-hint { font-size: 0.73rem; color: var(--muted); }
+
+    /* TABLE */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .data-table th { padding: 10px 13px; text-align: left; background: var(--light); border-bottom: 2px solid var(--border); color: var(--primary); font-weight: 700; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+    .data-table td { padding: 12px 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: #fafbfc; }
+    .client-name { font-weight: 700; color: var(--primary); }
+    .client-sub { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
+
+    /* PILLS */
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 11px; border-radius: 20px; font-size: 0.73rem; font-weight: 700; white-space: nowrap; }
+    .pill-active { background: #dcfce7; color: var(--success); }
+    .pill-pending { background: #fef3c7; color: var(--warning); }
+    .pill-expired { background: #fee2e2; color: var(--danger); }
+    .pill-draft { background: #f3e8ff; color: var(--purple); }
+    .pill-completed { background: #dbeafe; color: #1d4ed8; }
+
+    /* LINK BOX */
+    .link-box { display: flex; align-items: center; gap: 6px; background: var(--light); border: 1px solid var(--border); border-radius: 7px; padding: 6px 10px; font-size: 0.76rem; color: var(--muted); font-family: 'Courier New', monospace; max-width: 260px; }
+    .link-box span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .copy-btn { background: none; border: none; cursor: pointer; color: var(--primary); font-size: 0.9rem; padding: 2px 4px; border-radius: 4px; transition: background 0.15s; flex-shrink: 0; }
+    .copy-btn:hover { background: var(--border); }
+
+    /* PROGRESS */
+    .progress-wrap { background: var(--light); border-radius: 5px; height: 7px; overflow: hidden; width: 90px; }
+    .progress-fill { height: 7px; border-radius: 5px; background: var(--primary); }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,45,82,0.45); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal { background: var(--white); border-radius: 18px; box-shadow: 0 20px 60px rgba(15,45,82,0.25); padding: 30px; width: 100%; max-width: 600px; transform: translateY(20px); transition: transform 0.25s; max-height: 90vh; overflow-y: auto; }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+    .modal-title { font-size: 1.1rem; font-weight: 800; color: var(--primary); }
+    .modal-close { background: var(--light); border: none; border-radius: 7px; width: 30px; height: 30px; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+    .modal-close:hover { background: var(--border); }
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
+
+    /* LINK RESULT */
+    .link-result { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 2px solid #86efac; border-radius: 12px; padding: 20px; margin-top: 18px; display: none; }
+    .link-result h4 { font-size: 0.88rem; font-weight: 700; color: var(--success); margin-bottom: 10px; }
+    .link-result-url { background: white; border: 1px solid #bbf7d0; border-radius: 8px; padding: 11px 13px; font-family: 'Courier New', monospace; font-size: 0.8rem; color: var(--primary); word-break: break-all; margin-bottom: 12px; line-height: 1.5; }
+    .link-result-meta { font-size: 0.78rem; color: var(--muted); line-height: 1.7; }
+
+    /* EMAIL PANEL */
+    .email-panel { background: #eff6ff; border: 2px solid #bfdbfe; border-radius: 12px; padding: 20px; margin-top: 14px; display: none; }
+    .email-panel h4 { font-size: 0.9rem; font-weight: 700; color: #1d4ed8; margin-bottom: 14px; }
+    .email-status { border-radius: 8px; padding: 10px 14px; font-size: 0.84rem; font-weight: 600; margin-top: 12px; display: none; }
+    .email-status.success { background: #f0fdf4; color: var(--success); border: 1px solid #bbf7d0; }
+    .email-status.error { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+    .email-status.sending { background: #fffbeb; color: var(--warning); border: 1px solid #fde68a; }
+
+    /* EMAILJS CONFIG */
+    .emailjs-config { background: #fffbeb; border: 2px solid #fde68a; border-radius: 12px; padding: 18px; margin-bottom: 20px; }
+    .emailjs-config h4 { font-size: 0.88rem; font-weight: 700; color: var(--warning); margin-bottom: 12px; }
+    .emailjs-config p { font-size: 0.82rem; color: #78350f; line-height: 1.6; margin-bottom: 10px; }
+    .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* AGGREGATION PANEL */
+    .agg-panel { background: var(--white); border-radius: 15px; box-shadow: var(--card-shadow-lg); padding: 26px; margin-bottom: 22px; }
+    .agg-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .agg-icon { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--primary-mid)); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: white; flex-shrink: 0; }
+    .agg-title { font-size: 1.05rem; font-weight: 700; color: var(--primary); }
+    .agg-sub { font-size: 0.78rem; color: var(--muted); margin-top: 1px; }
+
+    /* MINI BARS */
+    .mini-bars { display: flex; flex-direction: column; gap: 10px; }
+    .mb-row { display: flex; align-items: center; gap: 10px; }
+    .mb-label { font-size: 0.8rem; font-weight: 600; width: 190px; flex-shrink: 0; }
+    .mb-track { flex: 1; background: var(--light); border-radius: 5px; height: 9px; overflow: hidden; }
+    .mb-fill { height: 9px; border-radius: 5px; transition: width 1s ease; }
+    .mb-score { font-size: 0.8rem; font-weight: 700; width: 44px; text-align: right; flex-shrink: 0; }
+    .mb-status { font-size: 0.72rem; width: 80px; text-align: right; flex-shrink: 0; }
+
+    /* DEPT HEATMAP */
+    .heatmap-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .heatmap-table th { padding: 9px 11px; text-align: center; background: var(--light); border: 1px solid var(--border); color: var(--primary); font-weight: 700; font-size: 0.72rem; }
+    .heatmap-table th.dept-col { text-align: left; }
+    .heatmap-table td { padding: 9px 11px; border: 1px solid var(--border); text-align: center; font-weight: 700; font-size: 0.84rem; }
+    .heatmap-table td.dept-name-cell { text-align: left; font-weight: 600; }
+    .hm-ok { background: #dcfce7; color: #15803d; }
+    .hm-warn { background: #fef3c7; color: #b45309; }
+    .hm-danger { background: #fee2e2; color: #b91c1c; }
+
+    /* RESPONSE LIST */
+    .response-item { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+    .response-item:last-child { border-bottom: none; }
+    .resp-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-mid)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 0.8rem; flex-shrink: 0; }
+    .resp-name { font-size: 0.88rem; font-weight: 700; }
+    .resp-role { font-size: 0.75rem; color: var(--muted); }
+
+    /* TABS */
+    .tabs { display: flex; gap: 4px; background: var(--light); border-radius: 9px; padding: 4px; margin-bottom: 20px; }
+    .tab-btn { flex: 1; padding: 8px 14px; border-radius: 7px; border: none; font-size: 0.83rem; font-weight: 600; cursor: pointer; background: none; color: var(--muted); transition: all 0.18s; }
+    .tab-btn.active { background: var(--white); color: var(--primary); box-shadow: 0 2px 8px rgba(15,45,82,0.10); }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--primary); color: white; border-radius: 10px; padding: 11px 18px; font-size: 0.86rem; font-weight: 600; box-shadow: 0 8px 24px rgba(15,45,82,0.3); z-index: 9999; transform: translateY(80px); opacity: 0; transition: all 0.3s; display: flex; align-items: center; gap: 8px; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* TOGGLE */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--border); }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-label { font-size: 0.86rem; font-weight: 600; }
+    .toggle-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .toggle { position: relative; width: 42px; height: 23px; background: var(--border); border-radius: 12px; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
+    .toggle.on { background: var(--success); }
+    .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: white; transition: left 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+    .toggle.on::after { left: 22px; }
+
+    /* SCREENS */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* LOGIN */
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-mid) 60%, #1e5fa0 100%); padding: 20px; }
+    .login-card { background: var(--white); border-radius: 20px; box-shadow: 0 20px 60px rgba(15,45,82,0.3); padding: 42px 38px; width: 100%; max-width: 400px; }
+    .login-logo { display: flex; align-items: center; gap: 11px; margin-bottom: 26px; }
+    .login-logo .li { width: 46px; height: 46px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: white; }
+    .login-logo .ln { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .login-logo .ln span { color: var(--accent); }
+    .login-card h2 { font-size: 1.35rem; font-weight: 800; color: var(--primary); margin-bottom: 5px; }
+    .login-card p { font-size: 0.86rem; color: var(--muted); margin-bottom: 26px; }
+    .login-error { background: #fef2f2; border: 1px solid #fecaca; color: var(--danger); border-radius: 8px; padding: 9px 13px; font-size: 0.83rem; margin-bottom: 13px; display: none; }
+
+    /* DETAIL */
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .detail-item { background: var(--light); border-radius: 9px; padding: 12px; }
+    .detail-item .dk { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+    .detail-item .dv { font-size: 0.92rem; font-weight: 700; color: var(--primary); }
+
+    /* SCORE RING */
+    .score-ring { position: relative; width: 120px; height: 120px; }
+    .score-ring svg { transform: rotate(-90deg); }
+    .ring-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; }
+    .ring-pct { font-size: 1.7rem; font-weight: 800; }
+    .ring-lbl { font-size: 0.62rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .sidebar { display: none; } .stats-row { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .stats-row { grid-template-columns: 1fr; } .form-grid { grid-template-columns: 1fr; } .detail-grid { grid-template-columns: 1fr; } .main { padding: 18px 14px 40px; } }
+  </style>
+</head>
+<body>
+<!-- LOGIN -->
+<div id="login-screen">
+<div class="login-wrap">
+<div class="login-card">
+<div class="login-logo">
+<div class="li">TP</div>
+<div>
+<div class="ln">Team<span>Pulse</span>™</div>
+<div style="font-size:0.68rem;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;">Admin Portal · iKON</div>
+</div>
+</div>
+<h2>Welcome Back</h2>
+<p>Sign in to manage client assessments and generate assessment links.</p>
+<div class="login-error" id="login-error">⚠️ Invalid credentials. Please try again.</div>
+<div class="form-group" style="margin-bottom:13px;">
+<label>Email Address</label>
+<input id="login-email" placeholder="admin@ikon-consulting.com" type="email"/>
+</div>
+<div class="form-group" style="margin-bottom:22px;">
+<label>Password</label>
+<input id="login-password" placeholder="••••••••" type="password"/>
+</div>
+<button class="btn btn-primary" onclick="doLogin()" style="width:100%;justify-content:center;padding:12px;">Sign In →</button>
+<div style="text-align:center;margin-top:14px;font-size:0.76rem;color:var(--muted);">Demo: admin@ikon.com / ikon2026</div>
+</div>
+</div>
+</div>
+<!-- ADMIN APP -->
+<div id="admin-app" style="display:none;">
+<header>
+<div class="header-inner">
+<div class="brand-icon">TP</div>
+<div>
+<div class="brand-name">Team<span>Pulse</span>™</div>
+<div class="brand-tag">Admin Portal — iKON</div>
+</div>
+<div class="header-right">
+<div class="admin-badge">🔐 Admin</div>
+<button class="logout-btn" onclick="doLogout()">Sign Out</button>
+</div>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<div class="sidebar-label">Main Menu</div>
+<button class="nav-item active" data-page="dashboard">📊 Dashboard</button>
+<button class="nav-item" data-page="clients">🏢 Client Projects</button>
+<button class="nav-item" data-page="links">🔗 Assessment Links</button>
+<button class="nav-item" data-page="responses">📋 Responses</button>
+<button class="nav-item" data-page="aggregation">📈 Live Aggregation</button>
+<button class="nav-item" data-page="reports">📊 Reports</button>
+<div class="sidebar-divider"></div>
+<div class="sidebar-label">Configuration</div>
+<button class="nav-item" data-page="email">📧 Email Settings</button>
+<button class="nav-item" data-page="settings">⚙️ Settings</button>
+<div class="sidebar-divider"></div>
+<div class="sidebar-footer">
+<strong style="color:var(--primary);">iKON</strong><br/>
+        Impact Consulting Network<br/>Sdn Bhd<br/>
+<span style="color:var(--accent);font-weight:700;">TeamPulse™ v2.0</span>
+</div>
+</aside>
+<main class="main">
+<!-- DASHBOARD -->
+<div class="screen active" id="page-dashboard">
+<div class="page-header">
+<div><h1>Dashboard</h1><p>Overview of all active client assessments</p></div>
+<button class="btn btn-accent" onclick="openModal('modal-new-client')">+ New Client</button>
+</div>
+<div class="stats-row" id="dash-stats"></div>
+<div class="card">
+<div class="card-header">
+<div><div class="card-title">Active Client Projects</div><div class="card-sub">Click View to inspect or generate reports</div></div>
+</div>
+<table class="data-table" id="dash-table">
+<thead><tr><th>Client</th><th>Status</th><th>Responses</th><th>Progress</th><th>Deadline</th><th>Actions</th></tr></thead>
+<tbody id="dash-tbody"></tbody>
+</table>
+</div>
+</div>
+<!-- CLIENT PROJECTS -->
+<div class="screen" id="page-clients">
+<div class="page-header">
+<div><h1>Client Projects</h1><p>Manage all client organisations</p></div>
+<button class="btn btn-accent" onclick="openModal('modal-new-client')">+ New Client</button>
+</div>
+<div class="card">
+<table class="data-table">
+<thead><tr><th>Organisation</th><th>Industry</th><th>Size</th><th>Status</th><th>Links</th><th>Last Activity</th><th>Actions</th></tr></thead>
+<tbody id="clients-tbody"></tbody>
+</table>
+</div>
+</div>
+<!-- ASSESSMENT LINKS -->
+<div class="screen" id="page-links">
+<div class="page-header"><div><h1>Assessment Links</h1><p>Generate unique, trackable links for each client</p></div></div>
+<div class="card">
+<div class="card-header"><div class="card-title">Generate New Assessment Link</div></div>
+<div class="form-grid">
+<div class="form-group">
+<label>Client Organisation <span class="required-star">*</span></label>
+<select id="link-client"><option value="">Select client…</option></select>
+</div>
+<div class="form-group">
+<label>Assessment Batch Name <span class="required-star">*</span></label>
+<input id="link-name" placeholder="e.g. Q2 2026 Full Org Assessment" type="text"/>
+</div>
+<div class="form-group">
+<label>Expected Respondents</label>
+<input id="link-count" min="1" placeholder="e.g. 500" type="number"/>
+</div>
+<div class="form-group">
+<label>Link Expiry Date <span class="required-star">*</span></label>
+<input id="link-expiry" type="date"/>
+</div>
+<div class="form-group">
+<label>Department Filter (optional)</label>
+<input id="link-dept" placeholder="e.g. Sales, Operations" type="text"/>
+</div>
+<div class="form-group">
+<label>Language</label>
+<select id="link-lang"><option>English</option><option>Bahasa Malaysia</option><option>Mandarin</option></select>
+</div>
+<div class="form-group full">
+<label>Custom Welcome Message (optional)</label>
+<textarea id="link-msg" placeholder="e.g. Dear Team, please take 5 minutes to complete this confidential assessment…"></textarea>
+<div class="form-hint">Shown on the assessment welcome screen for this client's employees.</div>
+</div>
+</div>
+<div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+<button class="btn btn-accent" onclick="generateLink()">🔗 Generate Link</button>
+<button class="btn btn-ghost" onclick="clearLinkForm()">✕ Clear</button>
+</div>
+<div class="link-result" id="link-result">
+<h4>✅ Assessment Link Generated!</h4>
+<div class="link-result-url" id="link-result-url"></div>
+<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+<button class="btn btn-sm btn-primary" onclick="copyGeneratedLink()">📋 Copy Link</button>
+<button class="btn btn-sm btn-outline" onclick="toggleEmailPanel()">📧 Send via Email</button>
+<button class="btn btn-sm btn-ghost" onclick="previewLink()">👁 Preview</button>
+<button class="btn btn-sm btn-purple" onclick="seedAndAggregate()">🧪 Seed Demo Data</button>
+</div>
+<div class="link-result-meta" id="link-result-meta"></div>
+<!-- EMAIL PANEL -->
+<div class="email-panel" id="email-panel">
+<h4>📧 Send Assessment Link via Email</h4>
+<div class="form-grid">
+<div class="form-group">
+<label>Recipient Name</label>
+<input id="email-to-name" placeholder="e.g. Ahmad Razif (HR Manager)" type="text"/>
+</div>
+<div class="form-group">
+<label>Recipient Email <span class="required-star">*</span></label>
+<input id="email-to-email" placeholder="e.g. ahmad@company.com" type="email"/>
+</div>
+<div class="form-group full">
+<label>Additional Note (optional)</label>
+<input id="email-note" placeholder="e.g. Please share this link with all department heads by Friday" type="text"/>
+</div>
+</div>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+<button class="btn btn-primary btn-sm" onclick="sendEmail()">📤 Send Email Now</button>
+<button class="btn btn-ghost btn-sm" onclick="toggleEmailPanel()">Cancel</button>
+</div>
+<div class="email-status" id="email-status"></div>
+</div>
+</div>
+</div>
+<!-- Active Links -->
+<div class="card">
+<div class="card-header"><div class="card-title">All Generated Links</div></div>
+<table class="data-table">
+<thead><tr><th>Client</th><th>Batch</th><th>Link</th><th>Responses</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody id="links-tbody"></tbody>
+</table>
+</div>
+</div>
+<!-- RESPONSES -->
+<div class="screen" id="page-responses">
+<div class="page-header">
+<div><h1>Responses</h1><p>All individual assessment submissions stored in this browser session</p></div>
+<div style="display:flex;gap:8px;">
+<select id="resp-filter" onchange="renderResponses()" style="padding:8px 12px;border:2px solid var(--border);border-radius:8px;font-size:0.83rem;outline:none;">
+<option value="">All Clients</option>
+</select>
+<button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+<button class="btn btn-danger btn-sm" onclick="clearAllData()">🗑 Clear All</button>
+</div>
+</div>
+<div class="card">
+<div class="card-header">
+<div><div class="card-title">Submissions</div><div class="card-sub" id="resp-count-label">Loading…</div></div>
+</div>
+<div id="responses-list"></div>
+</div>
+</div>
+<!-- LIVE AGGREGATION -->
+<div class="screen" id="page-aggregation">
+<div class="page-header">
+<div><h1>Live Aggregation</h1><p>Real-time org-level scores computed from all collected responses</p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;">
+<select id="agg-client-filter" onchange="renderAggregation()" style="padding:8px 12px;border:2px solid var(--border);border-radius:8px;font-size:0.83rem;outline:none;">
+<option value="">All Responses</option>
+</select>
+<button class="btn btn-accent btn-sm" onclick="renderAggregation()">↺ Refresh</button>
+<button class="btn btn-primary btn-sm" onclick="openFullReport()">📊 Full Report</button>
+<button class="btn btn-purple btn-sm" onclick="seedDemoAndRefresh()">🧪 Seed 50 Demo Responses</button>
+</div>
+</div>
+<div id="agg-content"></div>
+</div>
+<!-- REPORTS -->
+<div class="screen" id="page-reports">
+<div class="page-header">
+<div><h1>Reports</h1><p>Generate and view organisational diagnostic reports</p></div>
+<button class="btn btn-accent" onclick="openFullReport()">+ Generate Live Report</button>
+</div>
+<div class="card">
+<table class="data-table">
+<thead><tr><th>Client</th><th>Type</th><th>Respondents</th><th>Generated</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>
+<tr>
+<td><div class="client-name">NovaTech Solutions</div></td>
+<td style="font-size:0.83rem;">Full Org Diagnostic</td>
+<td id="report-n">—</td>
+<td id="report-date" style="font-size:0.81rem;">—</td>
+<td><span class="pill pill-completed" id="report-status">◐ No data yet</span></td>
+<td><div style="display:flex;gap:6px;">
+<button class="btn btn-sm btn-primary" onclick="openFullReport()">📊 Live Report</button>
+<button class="btn btn-sm btn-ghost" onclick="window.open('simulation_report.html','_blank')">📄 Sample</button>
+</div></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- EMAIL SETTINGS -->
+<div class="screen" id="page-email">
+<div class="page-header"><div><h1>Email Settings</h1><p>Configure EmailJS to send assessment links directly from the portal</p></div></div>
+<div class="emailjs-config">
+<h4>⚙️ EmailJS Configuration Required</h4>
+<p>TeamPulse™ uses <strong>EmailJS</strong> (free tier: 200 emails/month) to send assessment links. Follow these steps:</p>
+<ol style="font-size:0.82rem;color:#78350f;line-height:1.8;padding-left:18px;margin-bottom:12px;">
+<li>Sign up at <strong>emailjs.com</strong> (free)</li>
+<li>Create an Email Service (Gmail, Outlook, or SMTP)</li>
+<li>Create an Email Template with variables: <code>{{to_name}}</code>, <code>{{assessment_link}}</code>, <code>{{expiry_date}}</code>, <code>{{custom_message}}</code></li>
+<li>Copy your Service ID, Template ID, and Public Key below</li>
+<li>Click Save — your settings are stored in this browser</li>
+</ol>
+</div>
+<div class="card">
+<div class="card-header"><div class="card-title">EmailJS Credentials</div></div>
+<div class="form-grid">
+<div class="form-group">
+<label>EmailJS Public Key</label>
+<input id="ejs-pubkey" placeholder="e.g. user_aBcDeFgHiJkLmNoPq" type="text"/>
+</div>
+<div class="form-group">
+<label>Service ID</label>
+<input id="ejs-service" placeholder="e.g. service_ikon" type="text"/>
+</div>
+<div class="form-group">
+<label>Template ID</label>
+<input id="ejs-template" placeholder="e.g. template_assessment" type="text"/>
+</div>
+<div class="form-group">
+<label>Reply-To Email</label>
+<input id="ejs-replyto" placeholder="e.g. admin@ikon-consulting.com" type="email"/>
+</div>
+<div class="form-group">
+<label>Sender Name</label>
+<input id="ejs-fromname" placeholder="e.g. iKON — Impact Consulting Network" type="text"/>
+</div>
+<div class="form-group">
+<label>Base URL (for links)</label>
+<input id="ejs-baseurl" placeholder="e.g. https://teampulse.ikon-consulting.com" type="text"/>
+</div>
+</div>
+<div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+<button class="btn btn-primary" onclick="saveEmailConfig()">💾 Save Email Config</button>
+<button class="btn btn-ghost" onclick="testEmail()">📤 Send Test Email</button>
+</div>
+<div class="email-status" id="email-config-status" style="margin-top:12px;"></div>
+</div>
+<div class="card">
+<div class="card-header"><div class="card-title">Email Template Preview</div></div>
+<div style="background:var(--light);border-radius:10px;padding:20px;font-size:0.86rem;line-height:1.8;color:var(--text);">
+<strong>Subject:</strong> Your Team Effectiveness Assessment — Action Required<br/><br/>
+            Dear <span style="background:#fef3c7;padding:1px 6px;border-radius:4px;">{{to_name}}</span>,<br/><br/>
+<span style="background:#fef3c7;padding:1px 6px;border-radius:4px;">{{custom_message}}</span><br/><br/>
+            Please click the link below to begin your confidential team assessment:<br/>
+<span style="background:#dcfce7;padding:1px 6px;border-radius:4px;">{{assessment_link}}</span><br/><br/>
+            This link will expire on <span style="background:#fef3c7;padding:1px 6px;border-radius:4px;">{{expiry_date}}</span>. The assessment takes approximately 5 minutes.<br/><br/>
+            Warm regards,<br/>
+<span style="background:#fef3c7;padding:1px 6px;border-radius:4px;">{{from_name}}</span><br/>
+            Impact Consulting Network Sdn Bhd
+          </div>
+</div>
+</div>
+<!-- SETTINGS -->
+<div class="screen" id="page-settings">
+<div class="page-header"><div><h1>Settings</h1><p>Configure your TeamPulse™ admin portal</p></div></div>
+<div class="card">
+<div style="margin-bottom:20px;"><div style="font-size:0.95rem;font-weight:700;color:var(--primary);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">Assessment Configuration</div>
+<div class="toggle-row"><div><div class="toggle-label">Require respondent name</div><div class="toggle-sub">Employees must enter their name before starting</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+<div class="toggle-row"><div><div class="toggle-label">Require department field</div><div class="toggle-sub">Employees must select or enter their department</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+<div class="toggle-row"><div><div class="toggle-label">Allow anonymous responses</div><div class="toggle-sub">Respondents can skip name and role fields</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+<div class="toggle-row"><div><div class="toggle-label">Show individual report to respondent</div><div class="toggle-sub">Respondents see their own report after completing</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+</div>
+<div><div style="font-size:0.95rem;font-weight:700;color:var(--primary);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">Notifications</div>
+<div class="toggle-row"><div><div class="toggle-label">Daily response summary email</div><div class="toggle-sub">Receive a daily digest of all new responses</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+<div class="toggle-row"><div><div class="toggle-label">Link expiry reminder (3 days before)</div><div class="toggle-sub">Get notified before a link expires</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+</div>
+<div style="margin-top:20px;display:flex;gap:10px;">
+<button class="btn btn-primary" onclick="showToast('✅ Settings saved!')">💾 Save Settings</button>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-new-client">
+<div class="modal">
+<div class="modal-header">
+<div class="modal-title">🏢 New Client Project</div>
+<button class="modal-close" onclick="closeModal('modal-new-client')">✕</button>
+</div>
+<div class="form-grid">
+<div class="form-group"><label>Organisation Name <span class="required-star">*</span></label><input id="nc-org" placeholder="e.g. Meridian Bank Bhd" type="text"/></div>
+<div class="form-group"><label>Industry <span class="required-star">*</span></label>
+<select id="nc-industry"><option value="">Select…</option><option>Financial Services</option><option>Technology</option><option>Healthcare</option><option>Manufacturing</option><option>Retail &amp; Consumer</option><option>Education</option><option>Government &amp; Public Sector</option><option>Professional Services</option><option>Logistics</option><option>Other</option></select>
+</div>
+<div class="form-group"><label>Contact Person</label><input id="nc-contact" placeholder="e.g. Ahmad Razif" type="text"/></div>
+<div class="form-group"><label>Contact Email</label><input id="nc-email" placeholder="e.g. ahmad@company.com" type="email"/></div>
+<div class="form-group"><label>Estimated Employees</label><input id="nc-size" placeholder="e.g. 250" type="number"/></div>
+<div class="form-group"><label>Project Start Date</label><input id="nc-start" type="date"/></div>
+<div class="form-group full"><label>Project Notes</label><textarea id="nc-notes" placeholder="e.g. Focus on leadership team first…"></textarea></div>
+</div>
+<div class="modal-footer">
+<button class="btn btn-ghost" onclick="closeModal('modal-new-client')">Cancel</button>
+<button class="btn btn-accent" onclick="createClient()">Create &amp; Generate Link →</button>
+</div>
+</div>
+</div>
+<div class="modal-overlay" id="modal-view-client">
+<div class="modal" style="max-width:640px;">
+<div class="modal-header">
+<div class="modal-title" id="view-client-title">Client Details</div>
+<button class="modal-close" onclick="closeModal('modal-view-client')">✕</button>
+</div>
+<div class="detail-grid" id="view-client-details"></div>
+<div style="margin-bottom:14px;"><div style="font-size:0.83rem;font-weight:700;color:var(--primary);margin-bottom:10px;">Recent Respondents</div><div id="view-client-responses"></div></div>
+<div class="modal-footer">
+<button class="btn btn-ghost" onclick="closeModal('modal-view-client')">Close</button>
+<button class="btn btn-outline" onclick="showPage('aggregation')">📈 Live Aggregation</button>
+<button class="btn btn-accent" onclick="openFullReport()">📊 Full Report</button>
+</div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<!-- ENGINE + EMAILJS -->
+<script>
+/**
+ * TeamPulse™ Aggregation Engine v2.0
+ * Impact Consulting Network Sdn Bhd (iKON)
+ *
+ * Handles:
+ * - Response storage (localStorage per session/client)
+ * - Multi-respondent aggregation
+ * - Org-level score computation
+ * - Department breakdown
+ * - Email dispatch via EmailJS
+ */
+
+const TeamPulseEngine = (() => {
+
+  // ── STORAGE KEYS ──
+  const STORAGE_KEY = 'teampulse_responses';
+  const SESSION_KEY = 'teampulse_session';
+
+  // ── DYSFUNCTION MAP ──
+  const DYSFUNCTION_STATEMENTS = {
+    1: [4, 6, 12],   // Absence of Trust
+    2: [1, 7, 10],   // Fear of Conflict
+    3: [3, 8, 13],   // Lack of Commitment
+    4: [2, 11, 14],  // Avoidance of Accountability
+    5: [5, 9, 15],   // Inattention to Results
+  };
+
+  const DYSFUNCTION_NAMES = {
+    1: 'Absence of Trust',
+    2: 'Fear of Conflict',
+    3: 'Lack of Commitment',
+    4: 'Avoidance of Accountability',
+    5: 'Inattention to Results',
+  };
+
+  // ── HELPERS ──
+  function getStatus(score) {
+    if (score >= 8) return 'ok';
+    if (score >= 6) return 'warn';
+    return 'danger';
+  }
+
+  function getStatusLabel(score) {
+    if (score >= 8) return 'Strength';
+    if (score >= 6) return 'Needs Attention';
+    return 'Critical Priority';
+  }
+
+  function avg(arr) {
+    if (!arr.length) return 0;
+    return arr.reduce((a, b) => a + b, 0) / arr.length;
+  }
+
+  function round1(n) { return Math.round(n * 10) / 10; }
+
+  // ── GENERATE SESSION ID ──
+  function generateSessionId() {
+    return 'sess_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9);
+  }
+
+  // ── SAVE RESPONSE ──
+  function saveResponse(userData, answers, clientSlug) {
+    const all = getAllResponses();
+    const sessionId = generateSessionId();
+
+    // Compute individual scores
+    const dysfunctionScores = {};
+    for (const [dId, stmts] of Object.entries(DYSFUNCTION_STATEMENTS)) {
+      dysfunctionScores[dId] = stmts.reduce((s, qId) => s + (answers[qId] || 0), 0);
+    }
+    const totalScore = Object.values(dysfunctionScores).reduce((a, b) => a + b, 0);
+    const healthPct = Math.round((totalScore / 45) * 100);
+
+    const response = {
+      sessionId,
+      clientSlug: clientSlug || 'direct',
+      timestamp: new Date().toISOString(),
+      userData: { ...userData },
+      answers: { ...answers },
+      dysfunctionScores,
+      totalScore,
+      healthPct,
+    };
+
+    all.push(response);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+    localStorage.setItem(SESSION_KEY, sessionId);
+    return response;
+  }
+
+  // ── GET ALL RESPONSES ──
+  function getAllResponses() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch { return []; }
+  }
+
+  // ── GET RESPONSES BY CLIENT ──
+  function getResponsesByClient(clientSlug) {
+    return getAllResponses().filter(r => r.clientSlug === clientSlug);
+  }
+
+  // ── AGGREGATE ORG REPORT ──
+  function aggregateOrgReport(clientSlug) {
+    const responses = clientSlug ? getResponsesByClient(clientSlug) : getAllResponses();
+    if (!responses.length) return null;
+
+    const n = responses.length;
+
+    // Avg dysfunction scores
+    const dysfunctionAvg = {};
+    for (const dId of Object.keys(DYSFUNCTION_STATEMENTS)) {
+      const scores = responses.map(r => r.dysfunctionScores[dId] || 0);
+      dysfunctionAvg[dId] = round1(avg(scores));
+    }
+
+    // Overall
+    const totalAvg = round1(avg(responses.map(r => r.totalScore)));
+    const healthPctAvg = Math.round((totalAvg / 45) * 100);
+
+    // Department breakdown
+    const deptMap = {};
+    for (const r of responses) {
+      const dept = r.userData.dept || 'Unknown';
+      if (!deptMap[dept]) deptMap[dept] = [];
+      deptMap[dept].push(r);
+    }
+    const deptBreakdown = {};
+    for (const [dept, rList] of Object.entries(deptMap)) {
+      const deptDysAvg = {};
+      for (const dId of Object.keys(DYSFUNCTION_STATEMENTS)) {
+        deptDysAvg[dId] = round1(avg(rList.map(r => r.dysfunctionScores[dId] || 0)));
+      }
+      deptBreakdown[dept] = {
+        n: rList.length,
+        dysfunctionAvg: deptDysAvg,
+        totalAvg: round1(avg(rList.map(r => r.totalScore))),
+        healthPct: Math.round((avg(rList.map(r => r.totalScore)) / 45) * 100),
+      };
+    }
+
+    // Question-level averages
+    const questionAvg = {};
+    for (let q = 1; q <= 15; q++) {
+      const vals = responses.map(r => r.answers[q] || 0).filter(v => v > 0);
+      questionAvg[q] = vals.length ? round1(avg(vals)) : 0;
+    }
+
+    // Score distribution
+    const distribution = { ok: 0, warn: 0, danger: 0 };
+    for (const r of responses) {
+      distribution[getStatus(Math.round(r.totalScore / 5))]++;
+    }
+
+    // Sorted priorities
+    const priorities = Object.entries(dysfunctionAvg)
+      .map(([dId, score]) => ({
+        id: parseInt(dId),
+        name: DYSFUNCTION_NAMES[dId],
+        score,
+        status: getStatus(score),
+        statusLabel: getStatusLabel(score),
+      }))
+      .sort((a, b) => a.score - b.score);
+
+    return {
+      clientSlug,
+      n,
+      generatedAt: new Date().toISOString(),
+      dysfunctionAvg,
+      totalAvg,
+      healthPctAvg,
+      deptBreakdown,
+      questionAvg,
+      distribution,
+      priorities,
+      responses: responses.map(r => ({
+        sessionId: r.sessionId,
+        name: r.userData.name,
+        role: r.userData.role,
+        dept: r.userData.dept,
+        org: r.userData.org,
+        healthPct: r.healthPct,
+        timestamp: r.timestamp,
+      })),
+    };
+  }
+
+  // ── EXPORT CSV ──
+  function exportCSV(clientSlug) {
+    const responses = clientSlug ? getResponsesByClient(clientSlug) : getAllResponses();
+    if (!responses.length) return null;
+
+    const headers = [
+      'Session ID', 'Timestamp', 'Name', 'Role', 'Department', 'Organisation',
+      'Team Size', 'Industry',
+      'Q1','Q2','Q3','Q4','Q5','Q6','Q7','Q8','Q9','Q10','Q11','Q12','Q13','Q14','Q15',
+      'Trust Score', 'Conflict Score', 'Commitment Score', 'Accountability Score', 'Results Score',
+      'Total Score', 'Health %'
+    ];
+
+    const rows = responses.map(r => [
+      r.sessionId,
+      new Date(r.timestamp).toLocaleString('en-GB'),
+      r.userData.name || '',
+      r.userData.role || '',
+      r.userData.dept || '',
+      r.userData.org || '',
+      r.userData.size || '',
+      r.userData.industry || '',
+      ...Array.from({length:15}, (_,i) => r.answers[i+1] || ''),
+      r.dysfunctionScores[1] || '',
+      r.dysfunctionScores[2] || '',
+      r.dysfunctionScores[3] || '',
+      r.dysfunctionScores[4] || '',
+      r.dysfunctionScores[5] || '',
+      r.totalScore || '',
+      r.healthPct || '',
+    ]);
+
+    const csv = [headers, ...rows].map(row =>
+      row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')
+    ).join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `teampulse-responses-${clientSlug || 'all'}-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    return true;
+  }
+
+  // ── SEED DEMO DATA ──
+  function seedDemoData(clientSlug, count) {
+    const depts = ['Engineering','Sales','Operations','HR','Finance','Marketing','Product','Customer Success'];
+    const roles = ['Manager','Senior Executive','Executive','Director','Team Lead','Analyst','Specialist'];
+    const names = ['Ahmad Razif','Priya Nair','Lee Wei Ming','Siti Rahimah','David Tan','Nurul Ain',
+      'Rajesh Kumar','Farah Zulaikha','Kevin Loh','Amirah Zainudin','Jason Teh','Kavitha Pillai',
+      'Mohd Hafiz','Sarah Chen','Ravi Subramaniam','Nadia Ismail','Bryan Ong','Zulaikha Hamid'];
+
+    // Dept-based score tendencies (simulate realistic variance)
+    const deptTendency = {
+      'Engineering': [2.6, 2.7, 2.6, 2.5, 2.7],
+      'Finance': [2.4, 2.5, 2.6, 2.4, 2.5],
+      'Product': [2.1, 2.2, 2.3, 2.2, 2.3],
+      'HR': [1.9, 2.1, 2.2, 2.1, 2.3],
+      'Marketing': [1.8, 2.0, 2.1, 1.9, 2.2],
+      'Operations': [1.6, 1.8, 1.9, 1.7, 1.9],
+      'Customer Success': [1.5, 1.7, 1.8, 1.6, 1.9],
+      'Sales': [1.3, 1.5, 1.7, 1.4, 1.9],
+    };
+
+    const existing = getAllResponses().filter(r => r.clientSlug === clientSlug);
+    if (existing.length >= count) return existing.length;
+
+    const toAdd = count - existing.length;
+    for (let i = 0; i < toAdd; i++) {
+      const dept = depts[i % depts.length];
+      const tendency = deptTendency[dept] || [2, 2, 2, 2, 2];
+      const answers = {};
+
+      // Generate answers per dysfunction
+      const stmtOrder = [[4,6,12],[1,7,10],[3,8,13],[2,11,14],[5,9,15]];
+      stmtOrder.forEach((stmts, dIdx) => {
+        stmts.forEach(qId => {
+          const base = tendency[dIdx];
+          const val = Math.min(3, Math.max(1, Math.round(base + (Math.random() - 0.5) * 1.2)));
+          answers[qId] = val;
+        });
+      });
+
+      const userData = {
+        name: names[i % names.length] + (i >= names.length ? ' ' + Math.ceil(i/names.length) : ''),
+        role: roles[i % roles.length],
+        dept,
+        org: 'NovaTech Solutions',
+        size: '500+ members',
+        industry: 'Technology',
+      };
+
+      saveResponse(userData, answers, clientSlug);
+    }
+    return count;
+  }
+
+  // ── EMAIL VIA EMAILJS ──
+  // Requires EmailJS SDK loaded on page
+  async function sendAssessmentEmail({ toEmail, toName, clientName, assessmentName, link, expiryDate, customMessage, fromName }) {
+    if (typeof emailjs === 'undefined') {
+      return { success: false, error: 'EmailJS not loaded. Please configure email settings.' };
+    }
+    try {
+      await emailjs.send(
+        window.EMAILJS_SERVICE_ID || 'service_ikon',
+        window.EMAILJS_TEMPLATE_ID || 'template_assessment',
+        {
+          to_email: toEmail,
+          to_name: toName || 'Team',
+          from_name: fromName || 'iKON — Impact Consulting Network',
+          client_name: clientName,
+          assessment_name: assessmentName,
+          assessment_link: link,
+          expiry_date: expiryDate,
+          custom_message: customMessage || 'Please take 5 minutes to complete this confidential team assessment.',
+          reply_to: window.EMAILJS_REPLY_TO || 'admin@ikon-consulting.com',
+        }
+      );
+      return { success: true };
+    } catch (err) {
+      return { success: false, error: err.text || err.message || 'Email send failed' };
+    }
+  }
+
+  // ── CLEAR DATA ──
+  function clearClientData(clientSlug) {
+    const all = getAllResponses().filter(r => r.clientSlug !== clientSlug);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+  }
+
+  function clearAllData() {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(SESSION_KEY);
+  }
+
+  // ── GET CLIENT SLUG FROM URL ──
+  function getClientSlugFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('client') || params.get('s') || null;
+  }
+
+  // ── PUBLIC API ──
+  return {
+    saveResponse,
+    getAllResponses,
+    getResponsesByClient,
+    aggregateOrgReport,
+    exportCSV,
+    seedDemoData,
+    sendAssessmentEmail,
+    clearClientData,
+    clearAllData,
+    getClientSlugFromURL,
+    getStatus,
+    getStatusLabel,
+    DYSFUNCTION_NAMES,
+    DYSFUNCTION_STATEMENTS,
+  };
+})();
+
+// Make available globally
+window.TeamPulseEngine = TeamPulseEngine;
+</script>
+<script>
+// ══════════════════════════════════════════
+// INIT EMAILJS
+// ══════════════════════════════════════════
+function loadEmailConfig() {
+  const cfg = JSON.parse(localStorage.getItem('ikon_email_config') || '{}');
+  if (cfg.pubkey) {
+    emailjs.init(cfg.pubkey);
+    window.EMAILJS_SERVICE_ID = cfg.service;
+    window.EMAILJS_TEMPLATE_ID = cfg.template;
+    window.EMAILJS_REPLY_TO = cfg.replyto;
+    window.EMAILJS_FROM_NAME = cfg.fromname;
+    window.EMAILJS_BASE_URL = cfg.baseurl || 'https://teampulse.ikon-consulting.com';
+  }
+  // Populate fields
+  ['pubkey','service','template','replyto','fromname','baseurl'].forEach(k => {
+    const el = document.getElementById('ejs-'+k);
+    if (el && cfg[k]) el.value = cfg[k];
+  });
+}
+
+function saveEmailConfig() {
+  const cfg = {
+    pubkey: document.getElementById('ejs-pubkey').value.trim(),
+    service: document.getElementById('ejs-service').value.trim(),
+    template: document.getElementById('ejs-template').value.trim(),
+    replyto: document.getElementById('ejs-replyto').value.trim(),
+    fromname: document.getElementById('ejs-fromname').value.trim(),
+    baseurl: document.getElementById('ejs-baseurl').value.trim(),
+  };
+  if (!cfg.pubkey) { showEmailConfigStatus('error', '⚠️ Public Key is required'); return; }
+  localStorage.setItem('ikon_email_config', JSON.stringify(cfg));
+  emailjs.init(cfg.pubkey);
+  window.EMAILJS_SERVICE_ID = cfg.service;
+  window.EMAILJS_TEMPLATE_ID = cfg.template;
+  window.EMAILJS_REPLY_TO = cfg.replyto;
+  window.EMAILJS_FROM_NAME = cfg.fromname;
+  window.EMAILJS_BASE_URL = cfg.baseurl;
+  showEmailConfigStatus('success', '✅ Email configuration saved and activated!');
+}
+
+async function testEmail() {
+  const replyto = document.getElementById('ejs-replyto').value.trim();
+  if (!replyto) { showEmailConfigStatus('error', '⚠️ Please enter a Reply-To email to send a test'); return; }
+  showEmailConfigStatus('sending', '⏳ Sending test email…');
+  const result = await TeamPulseEngine.sendAssessmentEmail({
+    toEmail: replyto,
+    toName: 'iKON Admin',
+    clientName: 'Test Client',
+    assessmentName: 'Test Assessment',
+    link: (window.EMAILJS_BASE_URL || 'https://teampulse.ikon-consulting.com') + '/s/test-link',
+    expiryDate: '30 June 2026',
+    customMessage: 'This is a test email from TeamPulse™ Admin Portal.',
+    fromName: window.EMAILJS_FROM_NAME || 'iKON — Impact Consulting Network',
+  });
+  if (result.success) showEmailConfigStatus('success', '✅ Test email sent successfully!');
+  else showEmailConfigStatus('error', '❌ ' + result.error);
+}
+
+function showEmailConfigStatus(type, msg) {
+  const el = document.getElementById('email-config-status');
+  el.className = 'email-status ' + type;
+  el.textContent = msg;
+  el.style.display = 'block';
+  if (type === 'success') setTimeout(() => el.style.display = 'none', 4000);
+}
+
+// ══════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-password').value;
+  if (email === 'admin@ikon.com' && pass === 'ikon2026') {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-app').style.display = 'block';
+    loadEmailConfig();
+    initApp();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+  }
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('login-screen').style.display !== 'none') doLogin();
+});
+function doLogout() {
+  document.getElementById('admin-app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'block';
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+document.querySelectorAll('.nav-item[data-page]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    btn.classList.add('active');
+    showPage(btn.dataset.page);
+  });
+});
+
+function showPage(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('page-' + id);
+  if (el) el.classList.add('active');
+  if (id === 'responses') renderResponses();
+  if (id === 'aggregation') renderAggregation();
+  if (id === 'reports') updateReportStatus();
+}
+
+// ══════════════════════════════════════════
+// CLIENT DATA
+// ══════════════════════════════════════════
+let CLIENTS = [
+  { slug:'novatech-q2', name:'NovaTech Solutions', industry:'Technology', size:500, status:'active', links:2, last:'6 Jun 2026', contact:'Ahmad Razif', email:'ahmad@novatech.com', deadline:'15 Jun 2026', expected:500 },
+  { slug:'meridian-w1', name:'Meridian Bank Bhd', industry:'Financial Services', size:220, status:'active', links:1, last:'5 Jun 2026', contact:'Siti Rahimah', email:'siti@meridian.com', deadline:'20 Jun 2026', expected:220 },
+  { slug:'apex-ops', name:'Apex Manufacturing', industry:'Manufacturing', size:380, status:'pending', links:1, last:'2 Jun 2026', contact:'David Lim', email:'david@apex.com', deadline:'30 Jun 2026', expected:380 },
+  { slug:'sunrise-hc', name:'Sunrise Healthcare', industry:'Healthcare', size:150, status:'completed', links:1, last:'1 Jun 2026', contact:'Dr. Nurul Ain', email:'nurul@sunrise.com', deadline:'1 Jun 2026', expected:150 },
+  { slug:'globaledge-may', name:'GlobalEdge Logistics', industry:'Logistics', size:95, status:'expired', links:1, last:'25 May 2026', contact:'Rajesh Kumar', email:'rajesh@globaledge.com', deadline:'25 May 2026', expected:95 },
+];
+
+let LINKS = [
+  { slug:'novatech-q2', client:'NovaTech Solutions', batch:'Q2 2026 Full Org', expected:500, expiry:'15 Jun 2026', status:'active' },
+  { slug:'meridian-w1', client:'Meridian Bank Bhd', batch:'Leadership Wave 1', expected:220, expiry:'20 Jun 2026', status:'active' },
+  { slug:'apex-ops', client:'Apex Manufacturing', batch:'Operations Division', expected:380, expiry:'30 Jun 2026', status:'pending' },
+  { slug:'globaledge-may', client:'GlobalEdge Logistics', batch:'May 2026 Assessment', expected:95, expiry:'25 May 2026', status:'expired' },
+];
+
+let _generatedLink = null;
+
+function initApp() {
+  renderDashboard();
+  renderClients();
+  renderLinks();
+  populateClientSelects();
+  renderResponses();
+}
+
+function populateClientSelects() {
+  const opts = CLIENTS.map(c => `<option value="${c.slug}">${c.name}</option>`).join('');
+  document.getElementById('link-client').innerHTML = '<option value="">Select client…</option>' + opts;
+  document.getElementById('resp-filter').innerHTML = '<option value="">All Clients</option>' + opts;
+  document.getElementById('agg-client-filter').innerHTML = '<option value="">All Responses</option>' + opts;
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function renderDashboard() {
+  const allResp = TeamPulseEngine.getAllResponses();
+  const n = allResp.length;
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-icon" style="background:#dbeafe;">🏢</div><div><div class="stat-val">${CLIENTS.length}</div><div class="stat-lbl">Active Clients</div><div class="stat-delta delta-up">↑ 3 this month</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#dcfce7;">🔗</div><div><div class="stat-val">${LINKS.length}</div><div class="stat-lbl">Links Generated</div><div class="stat-delta delta-up">↑ 2 this month</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#fef3c7;">📋</div><div><div class="stat-val">${n}</div><div class="stat-lbl">Live Responses</div><div class="stat-delta delta-up">${n > 0 ? '↑ ' + n + ' collected' : 'Seed demo data to start'}</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#f3e8ff;">📈</div><div><div class="stat-val">${n > 0 ? Math.round((n / CLIENTS.reduce((s,c)=>s+c.expected,0)) * 100) + '%' : '—'}</div><div class="stat-lbl">Avg Response Rate</div><div class="stat-delta delta-up">Live data</div></div></div>
+  `;
+  const statusMap = { active:'pill-active', pending:'pill-pending', expired:'pill-expired', draft:'pill-draft', completed:'pill-completed' };
+  const statusLabel = { active:'● Active', pending:'◐ Pending', expired:'✕ Expired', draft:'◌ Draft', completed:'✓ Completed' };
+  const clientResp = {};
+  allResp.forEach(r => { clientResp[r.clientSlug] = (clientResp[r.clientSlug] || 0) + 1; });
+  document.getElementById('dash-tbody').innerHTML = CLIENTS.map(c => {
+    const resp = clientResp[c.slug] || 0;
+    const pct = Math.min(100, Math.round((resp / c.expected) * 100));
+    const barColor = pct >= 80 ? 'var(--success)' : pct >= 40 ? 'var(--warning)' : 'var(--danger)';
+    return `<tr>
+      <td><div class="client-name">${c.name}</div><div class="client-sub">${c.industry} · ${c.size} employees</div></td>
+      <td><span class="pill ${statusMap[c.status]}">${statusLabel[c.status]}</span></td>
+      <td>${resp} / ${c.expected}</td>
+      <td><div class="progress-wrap"><div class="progress-fill" style="width:${pct}%;background:${barColor}"></div></div><div style="font-size:0.7rem;color:var(--muted);margin-top:2px;">${pct}%</div></td>
+      <td style="font-size:0.81rem;">${c.deadline}</td>
+      <td><div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-ghost" onclick="viewClient('${c.slug}')">👁 View</button>
+        ${resp > 0 ? `<button class="btn btn-sm btn-success" onclick="openFullReport()">📊 Report</button>` : `<button class="btn btn-sm btn-purple" onclick="quickSeed('${c.slug}')">🧪 Seed</button>`}
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderClients() {
+  const statusMap = { active:'pill-active', pending:'pill-pending', expired:'pill-expired', draft:'pill-draft', completed:'pill-completed' };
+  const statusLabel = { active:'● Active', pending:'◐ Pending', expired:'✕ Expired', draft:'◌ Draft', completed:'✓ Completed' };
+  document.getElementById('clients-tbody').innerHTML = CLIENTS.map(c => `<tr>
+    <td><div class="client-name">${c.name}</div></td>
+    <td style="font-size:0.83rem;">${c.industry}</td>
+    <td style="font-size:0.83rem;">${c.size}</td>
+    <td><span class="pill ${statusMap[c.status]}">${statusLabel[c.status]}</span></td>
+    <td style="font-size:0.83rem;">${c.links}</td>
+    <td style="font-size:0.81rem;">${c.last}</td>
+    <td><div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button class="btn btn-sm btn-ghost" onclick="viewClient('${c.slug}')">👁 View</button>
+      <button class="btn btn-sm btn-outline" onclick="goToLinks('${c.slug}')">🔗 Link</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function renderLinks() {
+  const allResp = TeamPulseEngine.getAllResponses();
+  const clientResp = {};
+  allResp.forEach(r => { clientResp[r.clientSlug] = (clientResp[r.clientSlug] || 0) + 1; });
+  const statusMap = { active:'pill-active', pending:'pill-pending', expired:'pill-expired' };
+  const statusLabel = { active:'● Active', pending:'◐ Pending', expired:'✕ Expired' };
+  document.getElementById('links-tbody').innerHTML = LINKS.map(l => {
+    const resp = clientResp[l.slug] || 0;
+    const baseUrl = window.EMAILJS_BASE_URL || 'https://teampulse.ikon-consulting.com';
+    const url = `${baseUrl}/s/${l.slug}`;
+    return `<tr>
+      <td><div class="client-name">${l.client}</div></td>
+      <td style="font-size:0.83rem;">${l.batch}</td>
+      <td><div class="link-box"><span>${url}</span><button class="copy-btn" onclick="copyText('${url}')">📋</button></div></td>
+      <td>${resp} / ${l.expected}</td>
+      <td style="font-size:0.81rem;">${l.expiry}</td>
+      <td><span class="pill ${statusMap[l.status]}">${statusLabel[l.status]}</span></td>
+      <td><div style="display:flex;gap:5px;">
+        <button class="btn btn-sm btn-ghost" onclick="copyText('${url}')">📋</button>
+        <button class="btn btn-sm btn-danger">🗑</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// LINK GENERATOR
+// ══════════════════════════════════════════
+function generateLink() {
+  const clientSlug = document.getElementById('link-client').value;
+  const name = document.getElementById('link-name').value.trim();
+  const expiry = document.getElementById('link-expiry').value;
+  const count = document.getElementById('link-count').value;
+  const dept = document.getElementById('link-dept').value.trim();
+  const msg = document.getElementById('link-msg').value.trim();
+  if (!clientSlug || !name || !expiry) { showToast('⚠️ Please fill in Client, Batch Name, and Expiry Date'); return; }
+
+  const client = CLIENTS.find(c => c.slug === clientSlug);
+  const baseUrl = window.EMAILJS_BASE_URL || 'https://teampulse.ikon-consulting.com';
+  const slug = clientSlug + '-' + name.toLowerCase().replace(/[^a-z0-9]/g,'-').replace(/-+/g,'-').substring(0,16) + '-' + Math.random().toString(36).substring(2,6);
+
+  // Build URL with params
+  let url = `${baseUrl}/s/${slug}?client=${clientSlug}`;
+  if (client) url += `&org=${encodeURIComponent(client.name)}`;
+  if (msg) url += `&msg=${encodeURIComponent(msg.substring(0,200))}`;
+
+  _generatedLink = { url, slug, clientSlug, name, expiry, count, dept, msg, client };
+
+  const expiryFormatted = new Date(expiry).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('link-result-url').textContent = url;
+  document.getElementById('link-result-meta').innerHTML = `
+    <strong>Client:</strong> ${client ? client.name : clientSlug} &nbsp;|&nbsp;
+    <strong>Batch:</strong> ${name} &nbsp;|&nbsp;
+    ${count ? `<strong>Expected:</strong> ${count} respondents &nbsp;|&nbsp;` : ''}
+    <strong>Expires:</strong> ${expiryFormatted}
+    ${dept ? `<br><strong>Dept filter:</strong> ${dept}` : ''}
+    ${msg ? `<br><strong>Message:</strong> "${msg.substring(0,80)}${msg.length>80?'…':''}"` : ''}
+  `;
+  document.getElementById('link-result').style.display = 'block';
+  document.getElementById('link-result').scrollIntoView({ behavior:'smooth', block:'nearest' });
+
+  // Add to links list
+  LINKS.unshift({ slug, client: client ? client.name : clientSlug, batch: name, expected: parseInt(count)||0, expiry: expiryFormatted, status:'active' });
+  renderLinks();
+  showToast('✅ Assessment link generated!');
+}
+
+function copyGeneratedLink() {
+  if (_generatedLink) copyText(_generatedLink.url);
+}
+
+function toggleEmailPanel() {
+  const p = document.getElementById('email-panel');
+  p.style.display = p.style.display === 'block' ? 'none' : 'block';
+}
+
+async function sendEmail() {
+  if (!_generatedLink) { showToast('⚠️ Generate a link first'); return; }
+  const toEmail = document.getElementById('email-to-email').value.trim();
+  const toName = document.getElementById('email-to-name').value.trim();
+  const note = document.getElementById('email-note').value.trim();
+  if (!toEmail) { showToast('⚠️ Please enter recipient email'); return; }
+
+  const statusEl = document.getElementById('email-status');
+  statusEl.className = 'email-status sending';
+  statusEl.textContent = '⏳ Sending email…';
+  statusEl.style.display = 'block';
+
+  const cfg = JSON.parse(localStorage.getItem('ikon_email_config') || '{}');
+  if (!cfg.pubkey) {
+    statusEl.className = 'email-status error';
+    statusEl.textContent = '❌ EmailJS not configured. Go to Email Settings to set up your credentials.';
+    return;
+  }
+
+  const expiryFormatted = new Date(_generatedLink.expiry).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const result = await TeamPulseEngine.sendAssessmentEmail({
+    toEmail,
+    toName: toName || 'Team',
+    clientName: _generatedLink.client ? _generatedLink.client.name : _generatedLink.clientSlug,
+    assessmentName: _generatedLink.name,
+    link: _generatedLink.url,
+    expiryDate: expiryFormatted,
+    customMessage: (_generatedLink.msg || 'Please take 5 minutes to complete this confidential team assessment.') + (note ? '\n\n' + note : ''),
+    fromName: window.EMAILJS_FROM_NAME || 'iKON — Impact Consulting Network',
+  });
+
+  if (result.success) {
+    statusEl.className = 'email-status success';
+    statusEl.textContent = `✅ Email sent successfully to ${toEmail}!`;
+    showToast('📧 Email sent to ' + toEmail);
+  } else {
+    statusEl.className = 'email-status error';
+    statusEl.textContent = '❌ Failed: ' + result.error + '. Check your EmailJS configuration in Email Settings.';
+  }
+}
+
+function clearLinkForm() {
+  ['link-client','link-name','link-count','link-expiry','link-dept','link-lang','link-msg'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  document.getElementById('link-result').style.display = 'none';
+  document.getElementById('email-panel').style.display = 'none';
+  _generatedLink = null;
+}
+
+function previewLink() { window.open('index.html', '_blank'); }
+
+// ══════════════════════════════════════════
+// RESPONSES
+// ══════════════════════════════════════════
+function renderResponses() {
+  const filter = document.getElementById('resp-filter')?.value || '';
+  const all = filter ? TeamPulseEngine.getResponsesByClient(filter) : TeamPulseEngine.getAllResponses();
+  document.getElementById('resp-count-label').textContent = all.length + ' submission' + (all.length !== 1 ? 's' : '') + (filter ? ' for selected client' : ' total');
+
+  if (!all.length) {
+    document.getElementById('responses-list').innerHTML = `<div style="text-align:center;padding:40px;color:var(--muted);"><div style="font-size:2.5rem;margin-bottom:12px;">📭</div><div style="font-weight:700;color:var(--primary);margin-bottom:6px;">No responses yet</div><div style="font-size:0.85rem;">Seed demo data or have employees complete the assessment to see responses here.</div></div>`;
+    return;
+  }
+
+  document.getElementById('responses-list').innerHTML = [...all].reverse().map(r => {
+    const initials = (r.userData.name || '?').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    const scoreColor = r.healthPct >= 75 ? '#16a34a' : r.healthPct >= 55 ? '#d97706' : '#dc2626';
+    const scoreLabel = r.healthPct >= 75 ? '🟢' : r.healthPct >= 55 ? '🟡' : '🔴';
+    const date = new Date(r.timestamp).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    return `<div class="response-item">
+      <div class="resp-avatar">${initials}</div>
+      <div style="flex:1;">
+        <div class="resp-name">${r.userData.name || 'Anonymous'}</div>
+        <div class="resp-role">${r.userData.role || '—'} · ${r.userData.dept || '—'} · ${r.userData.org || r.clientSlug}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:0.88rem;font-weight:700;color:${scoreColor}">${scoreLabel} ${r.healthPct}%</div>
+        <div style="font-size:0.73rem;color:var(--muted);">${date}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function exportCSV() {
+  const filter = document.getElementById('resp-filter')?.value || '';
+  const result = TeamPulseEngine.exportCSV(filter || null);
+  if (!result) showToast('⚠️ No responses to export');
+  else showToast('✅ CSV downloaded!');
+}
+
+function clearAllData() {
+  if (!confirm('Clear ALL response data? This cannot be undone.')) return;
+  TeamPulseEngine.clearAllData();
+  renderResponses();
+  renderDashboard();
+  renderAggregation();
+  showToast('🗑 All data cleared');
+}
+
+// ══════════════════════════════════════════
+// AGGREGATION ENGINE
+// ══════════════════════════════════════════
+function renderAggregation() {
+  const filter = document.getElementById('agg-client-filter')?.value || '';
+  const report = TeamPulseEngine.aggregateOrgReport(filter || null);
+  const container = document.getElementById('agg-content');
+
+  if (!report || report.n === 0) {
+    container.innerHTML = `<div class="agg-panel" style="text-align:center;padding:48px;">
+      <div style="font-size:3rem;margin-bottom:14px;">📊</div>
+      <div style="font-size:1.1rem;font-weight:700;color:var(--primary);margin-bottom:8px;">No Response Data Yet</div>
+      <div style="font-size:0.88rem;color:var(--muted);margin-bottom:20px;">Seed demo data to see the aggregation engine in action, or have employees complete the assessment.</div>
+      <button class="btn btn-accent" onclick="seedDemoAndRefresh()">🧪 Seed 50 Demo Responses</button>
+    </div>`;
+    return;
+  }
+
+  const ringColor = report.healthPctAvg >= 75 ? '#16a34a' : report.healthPctAvg >= 55 ? '#d97706' : '#dc2626';
+  const circumference = 2 * Math.PI * 50;
+  const dash = (report.healthPctAvg / 100) * circumference;
+
+  const dysNames = { 1:'🔒 Absence of Trust', 2:'⚡ Fear of Conflict', 3:'🎯 Lack of Commitment', 4:'📋 Avoidance of Accountability', 5:'📈 Inattention to Results' };
+
+  // Mini bars
+  const miniBars = Object.entries(report.dysfunctionAvg).map(([dId, score]) => {
+    const pct = Math.round((score / 9) * 100);
+    const color = score >= 8 ? '#16a34a' : score >= 6 ? '#d97706' : '#dc2626';
+    const label = score >= 8 ? '✅ Strength' : score >= 6 ? '⚠️ Attention' : '🚨 Critical';
+    return `<div class="mb-row">
+      <div class="mb-label">${dysNames[dId]}</div>
+      <div class="mb-track"><div class="mb-fill" style="width:${pct}%;background:${color}"></div></div>
+      <div class="mb-score" style="color:${color}">${score}/9</div>
+      <div class="mb-status" style="color:${color};font-size:0.72rem;font-weight:700;">${label}</div>
+    </div>`;
+  }).join('');
+
+  // Dept heatmap
+  const depts = Object.entries(report.deptBreakdown).sort((a,b) => b[1].totalAvg - a[1].totalAvg);
+  const hmRows = depts.map(([dept, data]) => {
+    const cells = Object.entries(data.dysfunctionAvg).map(([dId, score]) => {
+      const cls = score >= 7 ? 'hm-ok' : score >= 5.5 ? 'hm-warn' : 'hm-danger';
+      return `<td class="${cls}">${score}</td>`;
+    }).join('');
+    const avgCls = data.totalAvg/9*9 >= 7 ? 'hm-ok' : data.totalAvg/9*9 >= 5.5 ? 'hm-warn' : 'hm-danger';
+    return `<tr><td class="dept-name-cell">${dept} <span style="font-size:0.72rem;color:var(--muted);">(n=${data.n})</span></td>${cells}<td class="${avgCls}"><strong>${data.healthPct}%</strong></td></tr>`;
+  }).join('');
+
+  // Priority list
+  const priorities = report.priorities.map((p, i) => {
+    const rankColors = ['#dc2626','#d97706','#ca8a04','#7c3aed','#2563eb'];
+    const statusCls = p.status === 'ok' ? 's-ok' : p.status === 'warn' ? 's-warn' : 's-danger';
+    return `<tr>
+      <td><div style="width:26px;height:26px;border-radius:50%;background:${rankColors[i]};color:white;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.82rem;">${i+1}</div></td>
+      <td><strong>${dysNames[p.id]}</strong></td>
+      <td><strong>${p.score}/9</strong></td>
+      <td><span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:0.73rem;font-weight:700;" class="${statusCls}">${p.statusLabel}</span></td>
+    </tr>`;
+  }).join('');
+
+  // Distribution
+  const total = report.n;
+  const okPct = Math.round((report.distribution.ok / total) * 100);
+  const warnPct = Math.round((report.distribution.warn / total) * 100);
+  const dangerPct = Math.round((report.distribution.danger / total) * 100);
+
+  container.innerHTML = `
+    <!-- OVERVIEW -->
+    <div class="agg-panel">
+      <div class="agg-header">
+        <div class="agg-icon">📊</div>
+        <div><div class="agg-title">Organisation Health Overview</div><div class="agg-sub">Based on ${report.n} live response${report.n !== 1 ? 's' : ''} · Generated ${new Date(report.generatedAt).toLocaleString('en-GB')}</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <div class="score-ring">
+            <svg width="120" height="120" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="12"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="${ringColor}" stroke-width="12"
+                stroke-dasharray="${dash} ${circumference}" stroke-linecap="round"/>
+            </svg>
+            <div class="ring-text">
+              <div class="ring-pct" style="color:${ringColor}">${report.healthPctAvg}%</div>
+              <div class="ring-lbl">Health</div>
+            </div>
+          </div>
+          <div style="font-size:0.8rem;font-weight:700;color:${ringColor};text-align:center;">${report.totalAvg}/45 avg</div>
+          <div style="font-size:0.72rem;color:var(--muted);text-align:center;">n = ${report.n} respondents</div>
+        </div>
+        <div>
+          <div class="mini-bars">${miniBars}</div>
+          <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;">
+            <div style="background:#dcfce7;border-radius:8px;padding:10px 14px;text-align:center;flex:1;min-width:80px;">
+              <div style="font-size:1.3rem;font-weight:800;color:#16a34a;">${report.distribution.ok}</div>
+              <div style="font-size:0.72rem;color:#15803d;font-weight:600;">🟢 Strength<br>(${okPct}%)</div>
+            </div>
+            <div style="background:#fef3c7;border-radius:8px;padding:10px 14px;text-align:center;flex:1;min-width:80px;">
+              <div style="font-size:1.3rem;font-weight:800;color:#d97706;">${report.distribution.warn}</div>
+              <div style="font-size:0.72rem;color:#b45309;font-weight:600;">🟡 Attention<br>(${warnPct}%)</div>
+            </div>
+            <div style="background:#fee2e2;border-radius:8px;padding:10px 14px;text-align:center;flex:1;min-width:80px;">
+              <div style="font-size:1.3rem;font-weight:800;color:#dc2626;">${report.distribution.danger}</div>
+              <div style="font-size:0.72rem;color:#b91c1c;font-weight:600;">🔴 Critical<br>(${dangerPct}%)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRIORITY TABLE -->
+    <div class="agg-panel">
+      <div class="agg-header">
+        <div class="agg-icon">🎯</div>
+        <div><div class="agg-title">Priority Ranking</div><div class="agg-sub">Dysfunctions ranked by severity — address in this order</div></div>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Rank</th><th>Dysfunction</th><th>Avg Score</th><th>Status</th></tr></thead>
+        <tbody>${priorities}</tbody>
+      </table>
+    </div>
+
+    <!-- DEPT HEATMAP -->
+    ${depts.length > 1 ? `<div class="agg-panel">
+      <div class="agg-header">
+        <div class="agg-icon">🗺️</div>
+        <div><div class="agg-title">Department Heatmap</div><div class="agg-sub">Average scores by department and dysfunction area</div></div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="heatmap-table">
+          <thead><tr><th class="dept-col">Department</th><th>🔒 Trust</th><th>⚡ Conflict</th><th>🎯 Commit</th><th>📋 Account.</th><th>📈 Results</th><th>Health %</th></tr></thead>
+          <tbody>${hmRows}</tbody>
+        </table>
+      </div>
+      <div style="display:flex;gap:14px;margin-top:12px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:5px;font-size:0.76rem;"><div style="width:12px;height:12px;border-radius:3px;background:#dcfce7;"></div> 7–9: Strength</div>
+        <div style="display:flex;align-items:center;gap:5px;font-size:0.76rem;"><div style="width:12px;height:12px;border-radius:3px;background:#fef3c7;"></div> 5.5–6.9: Attention</div>
+        <div style="display:flex;align-items:center;gap:5px;font-size:0.76rem;"><div style="width:12px;height:12px;border-radius:3px;background:#fee2e2;"></div> Below 5.5: Critical</div>
+      </div>
+    </div>` : ''}
+
+    <!-- ACTIONS -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;">
+      <button class="btn btn-primary" onclick="openFullReport()">📊 Open Full Report</button>
+      <button class="btn btn-ghost" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="btn btn-purple" onclick="seedDemoAndRefresh()">🧪 Add More Demo Data</button>
+    </div>
+  `;
+}
+
+function updateReportStatus() {
+  const all = TeamPulseEngine.getAllResponses();
+  const n = all.length;
+  document.getElementById('report-n').textContent = n || '—';
+  document.getElementById('report-date').textContent = n ? new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—';
+  const statusEl = document.getElementById('report-status');
+  if (n > 0) { statusEl.className = 'pill pill-completed'; statusEl.textContent = '✓ Ready (' + n + ' responses)'; }
+  else { statusEl.className = 'pill pill-pending'; statusEl.textContent = '◐ No data yet'; }
+}
+
+// ══════════════════════════════════════════
+// SEEDING
+// ══════════════════════════════════════════
+function seedDemoAndRefresh() {
+  TeamPulseEngine.seedDemoData('novatech-q2', (TeamPulseEngine.getResponsesByClient('novatech-q2').length || 0) + 50);
+  renderAggregation();
+  renderDashboard();
+  renderResponses();
+  updateReportStatus();
+  showToast('🧪 50 demo responses seeded!');
+}
+
+function quickSeed(slug) {
+  TeamPulseEngine.seedDemoData(slug, 30);
+  renderDashboard();
+  showToast('🧪 30 demo responses seeded for ' + slug);
+}
+
+function seedAndAggregate() {
+  const slug = _generatedLink ? _generatedLink.clientSlug : 'novatech-q2';
+  TeamPulseEngine.seedDemoData(slug, (TeamPulseEngine.getResponsesByClient(slug).length || 0) + 30);
+  showToast('🧪 30 demo responses seeded! Go to Live Aggregation to view.');
+  renderDashboard();
+}
+
+function openFullReport() {
+  closeModal('modal-view-client');
+  window.open('simulation_report.html', '_blank');
+}
+
+// ══════════════════════════════════════════
+// MODALS & CLIENTS
+// ══════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+function createClient() {
+  const org = document.getElementById('nc-org').value.trim();
+  const industry = document.getElementById('nc-industry').value;
+  if (!org) { showToast('⚠️ Please enter an organisation name'); return; }
+  const slug = org.toLowerCase().replace(/[^a-z0-9]/g,'-').replace(/-+/g,'-') + '-' + Date.now().toString(36);
+  CLIENTS.unshift({ slug, name:org, industry:industry||'—', size:parseInt(document.getElementById('nc-size').value)||0, status:'active', links:0, last:'Today', contact:document.getElementById('nc-contact').value, email:document.getElementById('nc-email').value, deadline:'—', expected:parseInt(document.getElementById('nc-size').value)||100 });
+  populateClientSelects();
+  renderClients();
+  renderDashboard();
+  closeModal('modal-new-client');
+  showToast('✅ Client project created!');
+  goToLinks(slug);
+}
+
+function viewClient(slug) {
+  const c = CLIENTS.find(x => x.slug === slug);
+  if (!c) return;
+  const resp = TeamPulseEngine.getResponsesByClient(slug);
+  document.getElementById('view-client-title').textContent = '🏢 ' + c.name;
+  document.getElementById('view-client-details').innerHTML = `
+    <div class="detail-item"><div class="dk">Industry</div><div class="dv">${c.industry}</div></div>
+    <div class="detail-item"><div class="dk">Employees</div><div class="dv">${c.size}</div></div>
+    <div class="detail-item"><div class="dk">Contact</div><div class="dv">${c.contact||'—'}</div></div>
+    <div class="detail-item"><div class="dk">Email</div><div class="dv" style="font-size:0.82rem;">${c.email||'—'}</div></div>
+    <div class="detail-item"><div class="dk">Responses</div><div class="dv">${resp.length} / ${c.expected}</div></div>
+    <div class="detail-item"><div class="dk">Deadline</div><div class="dv">${c.deadline}</div></div>
+  `;
+  document.getElementById('view-client-responses').innerHTML = resp.length ?
+    resp.slice(-5).reverse().map(r => {
+      const initials = (r.userData.name||'?').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+      const scoreColor = r.healthPct >= 75 ? '#16a34a' : r.healthPct >= 55 ? '#d97706' : '#dc2626';
+      return `<div class="response-item">
+        <div class="resp-avatar">${initials}</div>
+        <div style="flex:1;"><div class="resp-name">${r.userData.name||'Anonymous'}</div><div class="resp-role">${r.userData.role||'—'} · ${r.userData.dept||'—'}</div></div>
+        <div style="font-size:0.86rem;font-weight:700;color:${scoreColor}">${r.healthPct}%</div>
+      </div>`;
+    }).join('') :
+    '<div style="font-size:0.83rem;color:var(--muted);padding:10px 0;">No responses yet. <button class="btn btn-sm btn-purple" onclick="quickSeed(\''+slug+'\');closeModal(\'modal-view-client\')">🧪 Seed demo data</button></div>';
+  openModal('modal-view-client');
+}
+
+function goToLinks(slug) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector('[data-page="links"]').classList.add('active');
+  showPage('links');
+  if (slug) {
+    const sel = document.getElementById('link-client');
+    for (let opt of sel.options) { if (opt.value === slug) { sel.value = slug; break; } }
+  }
+}
+
+// ══════════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════════
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => showToast('📋 Copied to clipboard!'));
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// Set default expiry
+const d = new Date(); d.setDate(d.getDate() + 30);
+const expEl = document.getElementById('link-expiry');
+if (expEl) expEl.value = d.toISOString().split('T')[0];
+</script>
+</body>
+</html>

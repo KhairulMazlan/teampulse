@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TeamPulse™ | Team Effectiveness Diagnostic by Impact Consulting Network Sdn Bhd</title>
+<style>
+    :root {
+      --primary: #0f2d52;
+      --primary-mid: #1a4a7a;
+      --accent: #e8a020;
+      --accent2: #f0c040;
+      --teal: #0d7377;
+      --light: #f5f7fa;
+      --white: #ffffff;
+      --text: #1a202c;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --purple: #7c3aed;
+      --card-shadow: 0 4px 28px rgba(15,45,82,0.10);
+      --card-shadow-lg: 0 8px 40px rgba(15,45,82,0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, Arial, sans-serif; background: var(--light); color: var(--text); min-height: 100vh; }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-mid) 100%);
+      color: var(--white);
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.22);
+    }
+    .header-inner {
+      max-width: 960px; margin: 0 auto;
+      padding: 14px 24px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .brand-logo {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 900; color: var(--white);
+      flex-shrink: 0;
+    }
+    .brand-name { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; }
+    .brand-name span { color: var(--accent); }
+    .brand-tag { font-size: 0.72rem; opacity: 0.65; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 1px; }
+    .header-right { margin-left: auto; font-size: 0.78rem; opacity: 0.65; text-align: right; }
+    #progress-bar-wrap { background: rgba(255,255,255,0.12); height: 4px; }
+    #progress-bar { height: 4px; background: linear-gradient(90deg, var(--accent), var(--accent2)); width: 0%; transition: width 0.4s ease; }
+
+    /* ── CONTAINER ── */
+    .container { max-width: 960px; margin: 0 auto; padding: 36px 20px 80px; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ══════════════════════════════════════
+       WELCOME SCREEN
+    ══════════════════════════════════════ */
+    .hero-section {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-mid) 60%, #1e5fa0 100%);
+      border-radius: 20px;
+      padding: 56px 48px 48px;
+      color: var(--white);
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-section::before {
+      content: '';
+      position: absolute; top: -60px; right: -60px;
+      width: 280px; height: 280px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 50%;
+    }
+    .hero-section::after {
+      content: '';
+      position: absolute; bottom: -80px; left: 30%;
+      width: 200px; height: 200px;
+      background: rgba(232,160,32,0.08);
+      border-radius: 50%;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(232,160,32,0.18);
+      border: 1px solid rgba(232,160,32,0.35);
+      color: var(--accent2);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero-section h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+    .hero-section h1 span { color: var(--accent); }
+    .hero-section .hero-sub {
+      font-size: 1.05rem;
+      opacity: 0.82;
+      line-height: 1.65;
+      max-width: 580px;
+      margin-bottom: 32px;
+    }
+    .hero-stats {
+      display: flex; gap: 28px; flex-wrap: wrap;
+    }
+    .hero-stat {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.10);
+      border-radius: 10px;
+      padding: 10px 16px;
+    }
+    .hero-stat .s-icon { font-size: 1.3rem; }
+    .hero-stat .s-val { font-size: 1.1rem; font-weight: 800; }
+    .hero-stat .s-lbl { font-size: 0.72rem; opacity: 0.72; }
+
+    /* Pillars */
+    .pillars-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .pillar-card {
+      background: var(--white);
+      border-radius: 14px;
+      box-shadow: var(--card-shadow);
+      padding: 18px 14px;
+      text-align: center;
+      border-top: 4px solid transparent;
+      transition: transform 0.2s;
+    }
+    .pillar-card:hover { transform: translateY(-3px); }
+    .pillar-card .p-icon { font-size: 1.8rem; margin-bottom: 8px; }
+    .pillar-card .p-num { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .pillar-card .p-name { font-size: 0.82rem; font-weight: 700; color: var(--primary); line-height: 1.3; }
+
+    /* Intake form */
+    .intake-card {
+      background: var(--white);
+      border-radius: 18px;
+      box-shadow: var(--card-shadow-lg);
+      padding: 36px 36px 32px;
+      margin-bottom: 24px;
+    }
+    .intake-card h2 { font-size: 1.25rem; color: var(--primary); font-weight: 700; margin-bottom: 6px; }
+    .intake-card .intake-sub { font-size: 0.88rem; color: var(--muted); margin-bottom: 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 0.83rem; font-weight: 700; color: var(--primary); letter-spacing: 0.02em; }
+    .form-group input, .form-group select {
+      padding: 11px 14px;
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--white);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15,45,82,0.08);
+    }
+    .required-star { color: var(--danger); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 28px; border-radius: 10px;
+      font-size: 0.97rem; font-weight: 700;
+      cursor: pointer; border: none;
+      transition: all 0.2s; text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-mid));
+      color: var(--white);
+      box-shadow: 0 4px 16px rgba(15,45,82,0.28);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(15,45,82,0.36); }
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: var(--white);
+      box-shadow: 0 4px 16px rgba(232,160,32,0.32);
+    }
+    .btn-accent:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(232,160,32,0.42); }
+    .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+    .btn-outline:hover { background: var(--primary); color: var(--white); }
+    .btn-lg { padding: 15px 38px; font-size: 1.05rem; }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: var(--white); border: 1px solid rgba(255,255,255,0.2); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.2); }
+
+    .validation-msg {
+      background: #fef2f2; border: 1px solid #fecaca;
+      color: var(--danger); border-radius: 8px;
+      padding: 10px 16px; font-size: 0.87rem;
+      margin-bottom: 14px; display: none;
+    }
+
+    /* ══════════════════════════════════════
+       ASSESSMENT SCREEN
+    ══════════════════════════════════════ */
+    .assess-intro {
+      background: var(--white);
+      border-radius: 14px;
+      box-shadow: var(--card-shadow);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+    }
+    .assess-intro .ai-text { font-size: 0.92rem; color: var(--muted); line-height: 1.55; flex: 1; }
+    .scale-chips { display: flex; gap: 10px; flex-wrap: wrap; }
+    .scale-chip {
+      display: flex; align-items: center; gap: 7px;
+      padding: 7px 14px; border-radius: 20px;
+      font-size: 0.83rem; font-weight: 700;
+    }
+    .chip-3 { background: #dcfce7; color: var(--success); }
+    .chip-2 { background: #fef3c7; color: var(--warning); }
+    .chip-1 { background: #fee2e2; color: var(--danger); }
+
+    .section-block { margin-bottom: 28px; }
+    .section-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-mid));
+      color: var(--white);
+      border-radius: 14px 14px 0 0;
+      padding: 18px 26px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .section-num {
+      background: var(--accent);
+      color: var(--white);
+      border-radius: 50%;
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 800; flex-shrink: 0;
+    }
+    .section-title { font-size: 1.05rem; font-weight: 700; }
+    .section-desc { font-size: 0.8rem; opacity: 0.78; margin-top: 2px; }
+    .questions-card {
+      background: var(--white);
+      border-radius: 0 0 14px 14px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+    }
+    .question-item {
+      padding: 20px 26px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: flex-start; gap: 16px;
+    }
+    .question-item:last-child { border-bottom: none; }
+    .q-num {
+      background: var(--light); color: var(--primary);
+      border-radius: 8px; width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.85rem; flex-shrink: 0; margin-top: 2px;
+    }
+    .q-text { font-size: 0.95rem; line-height: 1.55; margin-bottom: 14px; color: var(--text); }
+    .rating-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    .rating-option { display: none; }
+    .rating-label {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      cursor: pointer; padding: 10px 16px; border-radius: 10px;
+      border: 2px solid var(--border); background: var(--light);
+      transition: all 0.18s; min-width: 78px; user-select: none;
+    }
+    .rating-label .val { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .rating-label .lbl { font-size: 0.68rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .rating-option[value="3"]:checked + .rating-label { background: var(--success); border-color: var(--success); }
+    .rating-option[value="2"]:checked + .rating-label { background: var(--warning); border-color: var(--warning); }
+    .rating-option[value="1"]:checked + .rating-label { background: var(--danger); border-color: var(--danger); }
+    .rating-option:checked + .rating-label .val,
+    .rating-option:checked + .rating-label .lbl { color: var(--white); }
+
+    .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+    .progress-text { font-size: 0.87rem; color: var(--muted); font-weight: 600; }
+
+    /* ══════════════════════════════════════
+       REPORT SCREEN
+    ══════════════════════════════════════ */
+
+    /* Report Hero */
+    .report-hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-mid) 60%, #1e5fa0 100%);
+      color: var(--white);
+      border-radius: 20px;
+      padding: 40px 40px 32px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .report-hero::before {
+      content: ''; position: absolute; top: -50px; right: -50px;
+      width: 220px; height: 220px;
+      background: rgba(255,255,255,0.05); border-radius: 50%;
+    }
+    .report-hero-top {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 20px; flex-wrap: wrap; margin-bottom: 24px;
+    }
+    .report-hero h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.02em; }
+    .report-hero .rh-sub { font-size: 0.88rem; opacity: 0.72; margin-bottom: 4px; }
+    .report-confidential {
+      background: rgba(232,160,32,0.2);
+      border: 1px solid rgba(232,160,32,0.4);
+      color: var(--accent2);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .report-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+    .rmi {
+      background: rgba(255,255,255,0.10);
+      border-radius: 10px; padding: 12px 14px;
+    }
+    .rmi .k { font-size: 0.7rem; opacity: 0.68; text-transform: uppercase; letter-spacing: 0.07em; }
+    .rmi .v { font-size: 0.97rem; font-weight: 700; margin-top: 3px; }
+
+    /* Executive Summary */
+    .exec-summary {
+      background: var(--white);
+      border-radius: 18px;
+      box-shadow: var(--card-shadow-lg);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+    .section-label {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 22px;
+    }
+    .section-label .sl-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-mid));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: var(--white); flex-shrink: 0;
+    }
+    .section-label h3 { font-size: 1.12rem; font-weight: 700; color: var(--primary); }
+    .section-label p { font-size: 0.8rem; color: var(--muted); margin-top: 1px; }
+
+    .exec-grid { display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: center; }
+    .score-ring-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .score-ring { position: relative; width: 150px; height: 150px; }
+    .score-ring svg { transform: rotate(-90deg); }
+    .score-ring .ring-text {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%); text-align: center;
+    }
+    .ring-pct { font-size: 2.1rem; font-weight: 800; }
+    .ring-lbl { font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .ring-verdict { font-size: 0.82rem; font-weight: 700; text-align: center; }
+
+    .exec-right {}
+    .exec-verdict-box {
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      border-left: 4px solid;
+    }
+    .exec-verdict-box h4 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .exec-verdict-box p { font-size: 0.88rem; line-height: 1.6; }
+    .verdict-ok { background: #f0fdf4; border-color: var(--success); color: #14532d; }
+    .verdict-warn { background: #fffbeb; border-color: var(--warning); color: #78350f; }
+    .verdict-danger { background: #fef2f2; border-color: var(--danger); color: #7f1d1d; }
+
+    .mini-bars { display: flex; flex-direction: column; gap: 10px; }
+    .mini-bar-row { display: flex; align-items: center; gap: 10px; }
+    .mini-bar-label { font-size: 0.8rem; font-weight: 600; color: var(--text); width: 170px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-bar-track { flex: 1; background: var(--light); border-radius: 6px; height: 8px; overflow: hidden; }
+    .mini-bar-fill { height: 8px; border-radius: 6px; transition: width 1s ease; }
+    .mini-bar-score { font-size: 0.8rem; font-weight: 700; width: 36px; text-align: right; flex-shrink: 0; }
+
+    /* Dysfunction Cards */
+    .dysfunction-section { margin-bottom: 28px; }
+    .dysfunction-card {
+      background: var(--white);
+      border-radius: 18px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .dc-header {
+      padding: 20px 26px;
+      display: flex; align-items: center; gap: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dc-icon {
+      width: 48px; height: 48px; border-radius: 13px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; flex-shrink: 0;
+    }
+    .dc-title-wrap { flex: 1; }
+    .dc-title { font-size: 1.05rem; font-weight: 700; color: var(--primary); }
+    .dc-subtitle { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .dc-score-pill {
+      padding: 6px 18px; border-radius: 20px;
+      font-weight: 800; font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .dc-body { padding: 24px 26px; }
+    .dc-body-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 22px; }
+
+    .score-bar-wrap { background: var(--light); border-radius: 8px; height: 10px; margin-bottom: 8px; overflow: hidden; }
+    .score-bar { height: 10px; border-radius: 8px; transition: width 1.2s ease; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 14px; border-radius: 20px;
+      font-size: 0.8rem; font-weight: 700;
+    }
+
+    .stmt-list { margin-top: 14px; }
+    .stmt-list h5 { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+    .stmt-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 8px 0; border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .stmt-row:last-child { border-bottom: none; }
+    .stmt-score {
+      width: 28px; height: 28px; border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.88rem; flex-shrink: 0;
+    }
+    .stmt-text { flex: 1; line-height: 1.45; color: var(--text); }
+
+    /* Insight boxes */
+    .insight-box {
+      border-radius: 12px; padding: 18px 20px; margin-bottom: 14px;
+    }
+    .insight-box h5 {
+      font-size: 0.85rem; font-weight: 700; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .insight-box p { font-size: 0.86rem; line-height: 1.6; }
+    .insight-what { background: #eff6ff; border-left: 3px solid #3b82f6; }
+    .insight-what h5 { color: #1d4ed8; }
+    .insight-impact { background: #fdf4ff; border-left: 3px solid var(--purple); }
+    .insight-impact h5 { color: var(--purple); }
+    .insight-action { background: #f0fdf4; border-left: 3px solid var(--success); }
+    .insight-action h5 { color: var(--success); }
+
+    .action-list { list-style: none; margin-top: 6px; }
+    .action-list li {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 0.86rem; color: var(--text);
+      padding: 5px 0; line-height: 1.5;
+    }
+    .action-list li::before { content: '→'; color: var(--accent); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+    /* HR Action Plan */
+    .hr-plan-card {
+      background: var(--white);
+      border-radius: 18px;
+      box-shadow: var(--card-shadow-lg);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+    .priority-table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    .priority-table th {
+      padding: 11px 14px; text-align: left;
+      background: var(--light);
+      border-bottom: 2px solid var(--border);
+      color: var(--primary); font-weight: 700;
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .priority-table td { padding: 13px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .priority-table tr:last-child td { border-bottom: none; }
+    .rank-badge {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.85rem; color: var(--white);
+    }
+
+    /* Training Plan */
+    .training-card {
+      background: var(--white);
+      border-radius: 18px;
+      box-shadow: var(--card-shadow);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+    .training-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .training-item {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      transition: border-color 0.2s;
+    }
+    .training-item:hover { border-color: var(--primary); }
+    .training-item .ti-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .ti-icon { font-size: 1.4rem; }
+    .ti-name { font-size: 0.95rem; font-weight: 700; color: var(--primary); }
+    .ti-urgency { font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 12px; margin-left: auto; }
+    .ti-desc { font-size: 0.83rem; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
+    .ti-modules { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ti-module {
+      background: var(--light); color: var(--primary);
+      border-radius: 6px; padding: 3px 10px;
+      font-size: 0.75rem; font-weight: 600;
+    }
+
+    /* Consultant CTA */
+    .cta-card {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-mid) 100%);
+      color: var(--white);
+      border-radius: 18px;
+      padding: 36px 36px;
+      margin-bottom: 28px;
+      display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+    }
+    .cta-card .cta-icon { font-size: 3rem; flex-shrink: 0; }
+    .cta-card h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: 8px; }
+    .cta-card p { font-size: 0.9rem; opacity: 0.82; line-height: 1.6; margin-bottom: 18px; }
+    .cta-features { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .cta-feat {
+      background: rgba(255,255,255,0.12);
+      border-radius: 8px; padding: 6px 14px;
+      font-size: 0.8rem; font-weight: 600;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .cta-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* Footer note */
+    .report-footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 20px 0 0;
+      border-top: 1px solid var(--border);
+      line-height: 1.7;
+    }
+
+    /* Action row */
+    .action-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+
+    /* Status colours */
+    .s-ok { background: #f0fdf4; color: var(--success); }
+    .s-warn { background: #fffbeb; color: var(--warning); }
+    .s-danger { background: #fef2f2; color: var(--danger); }
+    .bar-ok { background: var(--success); }
+    .bar-warn { background: var(--warning); }
+    .bar-danger { background: var(--danger); }
+    .badge-ok { background: #dcfce7; color: var(--success); }
+    .badge-warn { background: #fef3c7; color: var(--warning); }
+    .badge-danger { background: #fee2e2; color: var(--danger); }
+    .sc-ok { background: #dcfce7; color: var(--success); }
+    .sc-warn { background: #fef3c7; color: var(--warning); }
+    .sc-danger { background: #fee2e2; color: var(--danger); }
+    .icon-ok { background: #dcfce7; }
+    .icon-warn { background: #fef3c7; }
+    .icon-danger { background: #fee2e2; }
+    .urg-danger { background: #fee2e2; color: var(--danger); }
+    .urg-warn { background: #fef3c7; color: var(--warning); }
+    .urg-ok { background: #dcfce7; color: var(--success); }
+
+    @media print {
+      header, .action-row, .nav-row, #screen-welcome, #screen-assessment, .cta-card { display: none !important; }
+      body { background: white; }
+      .container { padding: 0; }
+      .dysfunction-card, .exec-summary, .hr-plan-card, .training-card { box-shadow: none; border: 1px solid var(--border); }
+    }
+    @media (max-width: 700px) {
+      .pillars-row { grid-template-columns: repeat(3, 1fr); }
+      .hero-section { padding: 32px 22px; }
+      .hero-section h1 { font-size: 1.7rem; }
+      .intake-card { padding: 24px 18px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .exec-grid { grid-template-columns: 1fr; }
+      .dc-body-grid { grid-template-columns: 1fr; }
+      .training-grid { grid-template-columns: 1fr; }
+      .report-hero { padding: 24px 18px; }
+      .cta-card { padding: 24px 18px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+<div class="header-inner">
+<div class="brand-logo">
+<div class="brand-icon">TP</div>
+<div>
+<div class="brand-name">Team<span>Pulse</span>™</div>
+<div class="brand-tag">Team Effectiveness Diagnostic</div>
+</div>
+</div>
+<div class="header-right">Team Effectiveness Diagnostic<br/>Impact Consulting Network Sdn Bhd</div>
+</div>
+<div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+</header>
+<div class="container">
+<!-- ══════════════════════════════════════
+       SCREEN 1: WELCOME
+  ══════════════════════════════════════ -->
+<div class="screen active" id="screen-welcome">
+<div class="hero-section">
+<div class="hero-eyebrow">🔬 Proprietary Team Effectiveness Diagnostic</div>
+<h1>Is Your Team Truly<br/><span>High-Performing?</span></h1>
+<p class="hero-sub">
+        TeamPulse™ uses a globally validated team effectiveness model to
+        pinpoint exactly where your team is losing performance — and gives HR leaders a
+        clear, prioritised roadmap to fix it.
+      </p>
+<div class="hero-stats">
+<div class="hero-stat">
+<div class="s-icon">📋</div>
+<div><div class="s-val">15</div><div class="s-lbl">Diagnostic Questions</div></div>
+</div>
+<div class="hero-stat">
+<div class="s-icon">⏱️</div>
+<div><div class="s-val">5 min</div><div class="s-lbl">To Complete</div></div>
+</div>
+<div class="hero-stat">
+<div class="s-icon">📊</div>
+<div><div class="s-val">Instant</div><div class="s-lbl">HR Report</div></div>
+</div>
+<div class="hero-stat">
+<div class="s-icon">🎯</div>
+<div><div class="s-val">5</div><div class="s-lbl">Dysfunction Areas</div></div>
+</div>
+</div>
+</div>
+<div class="pillars-row">
+<div class="pillar-card" style="border-top-color:#dc2626">
+<div class="p-icon">🔒</div>
+<div class="p-num">Layer 1</div>
+<div class="p-name">Absence of Trust</div>
+</div>
+<div class="pillar-card" style="border-top-color:#d97706">
+<div class="p-icon">⚡</div>
+<div class="p-num">Layer 2</div>
+<div class="p-name">Fear of Conflict</div>
+</div>
+<div class="pillar-card" style="border-top-color:#ca8a04">
+<div class="p-icon">🎯</div>
+<div class="p-num">Layer 3</div>
+<div class="p-name">Lack of Commitment</div>
+</div>
+<div class="pillar-card" style="border-top-color:#7c3aed">
+<div class="p-icon">📋</div>
+<div class="p-num">Layer 4</div>
+<div class="p-name">Avoidance of Accountability</div>
+</div>
+<div class="pillar-card" style="border-top-color:#2563eb">
+<div class="p-icon">📈</div>
+<div class="p-num">Layer 5</div>
+<div class="p-name">Inattention to Results</div>
+</div>
+</div>
+<div class="intake-card">
+<h2>Tell Us About Yourself</h2>
+<p class="intake-sub">Your details help us personalise your report. All responses are confidential.</p>
+<div class="form-grid">
+<div class="form-group">
+<label>Full Name <span class="required-star">*</span></label>
+<input id="inp-name" placeholder="e.g. Sarah Lim" type="text"/>
+</div>
+<div class="form-group">
+<label>Job Title / Role <span class="required-star">*</span></label>
+<input id="inp-role" placeholder="e.g. Head of Operations" type="text"/>
+</div>
+<div class="form-group">
+<label>Department <span class="required-star">*</span></label>
+<input id="inp-dept" placeholder="e.g. Human Resources" type="text"/>
+</div>
+<div class="form-group">
+<label>Team Size</label>
+<select id="inp-size">
+<option value="">Select team size…</option>
+<option>2–5 members</option>
+<option>6–10 members</option>
+<option>11–20 members</option>
+<option>20+ members</option>
+</select>
+</div>
+<div class="form-group">
+<label>Organisation / Company</label>
+<input id="inp-org" placeholder="e.g. Impact Consulting Network Sdn Bhd" type="text"/>
+</div>
+<div class="form-group">
+<label>Industry</label>
+<select id="inp-industry">
+<option value="">Select industry…</option>
+<option>Financial Services</option>
+<option>Technology</option>
+<option>Healthcare</option>
+<option>Manufacturing</option>
+<option>Retail &amp; Consumer</option>
+<option>Education</option>
+<option>Government &amp; Public Sector</option>
+<option>Professional Services</option>
+<option>Other</option>
+</select>
+</div>
+</div>
+<div class="validation-msg" id="welcome-error">⚠️ Please fill in your name, role, and department to continue.</div>
+<div style="margin-top:24px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+<button class="btn btn-accent btn-lg" onclick="startAssessment()">
+          Start My Diagnostic →
+        </button>
+<span style="font-size:0.8rem;color:var(--muted);">🔒 Your responses are confidential and used only to generate your report.</span>
+</div>
+</div>
+</div>
+<!-- ══════════════════════════════════════
+       SCREEN 2: ASSESSMENT
+  ══════════════════════════════════════ -->
+<div class="screen" id="screen-assessment">
+<div class="assess-intro">
+<div class="ai-text">
+<strong>Instructions:</strong> Rate each statement based on how it applies to your team right now.
+        Be honest — there are no right or wrong answers. Your candid responses produce the most useful insights.
+      </div>
+<div class="scale-chips">
+<div class="scale-chip chip-3">● 3 = Usually</div>
+<div class="scale-chip chip-2">● 2 = Sometimes</div>
+<div class="scale-chip chip-1">● 1 = Rarely</div>
+</div>
+</div>
+<div id="questions-container"></div>
+<div class="validation-msg" id="assess-error">⚠️ Please answer all questions before generating your report.</div>
+<div class="nav-row">
+<button class="btn btn-outline" onclick="goBack()">← Back</button>
+<span class="progress-text" id="progress-text">0 / 15 answered</span>
+<button class="btn btn-accent btn-lg" onclick="submitAssessment()">
+        Generate My Report →
+      </button>
+</div>
+</div>
+<!-- ══════════════════════════════════════
+       SCREEN 3: REPORT
+  ══════════════════════════════════════ -->
+<div class="screen" id="screen-report">
+<div class="report-hero">
+<div class="report-hero-top">
+<div>
+<h2>📊 Team Effectiveness Report</h2>
+<div class="rh-sub">TeamPulse™ Diagnostic — Impact Consulting Network Sdn Bhd</div>
+<div class="rh-sub" id="report-date-line"></div>
+</div>
+<div class="report-confidential">🔒 Confidential HR Document</div>
+</div>
+<div class="report-meta-grid" id="report-meta"></div>
+</div>
+<div class="action-row">
+<button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+<button class="btn btn-outline" onclick="restartAssessment()">↺ New Assessment</button>
+</div>
+<!-- Executive Summary -->
+<div class="exec-summary">
+<div class="section-label">
+<div class="sl-icon">📋</div>
+<div>
+<h3>Executive Summary</h3>
+<p>Overall team health score and diagnostic overview</p>
+</div>
+</div>
+<div class="exec-grid">
+<div class="score-ring-wrap">
+<div class="score-ring" id="score-ring-el"></div>
+<div class="ring-verdict" id="ring-verdict"></div>
+</div>
+<div class="exec-right">
+<div id="exec-verdict-box"></div>
+<div class="mini-bars" id="mini-bars"></div>
+</div>
+</div>
+</div>
+<!-- Dysfunction Deep Dives -->
+<div class="dysfunction-section">
+<div class="section-label" style="margin-bottom:16px;">
+<div class="sl-icon">🔍</div>
+<div>
+<h3>Dysfunction Deep-Dive Analysis</h3>
+<p>Detailed insights and recommendations for each of the five layers</p>
+</div>
+</div>
+<div id="dysfunction-cards"></div>
+</div>
+<!-- HR Action Plan -->
+<div class="hr-plan-card">
+<div class="section-label">
+<div class="sl-icon">🎯</div>
+<div>
+<h3>HR Priority Action Plan</h3>
+<p>Ranked interventions — address the most critical areas first</p>
+</div>
+</div>
+<table class="priority-table" id="priority-table">
+<thead>
+<tr>
+<th>Priority</th>
+<th>Dysfunction Area</th>
+<th>Score</th>
+<th>Status</th>
+<th>Immediate Next Step</th>
+<th>Timeline</th>
+</tr>
+</thead>
+<tbody id="priority-tbody"></tbody>
+</table>
+</div>
+<!-- Training Plan -->
+<div class="training-card">
+<div class="section-label">
+<div class="sl-icon">📚</div>
+<div>
+<h3>Recommended Training &amp; Development Plan</h3>
+<p>Curated interventions mapped to your team's specific needs</p>
+</div>
+</div>
+<div class="training-grid" id="training-grid"></div>
+</div>
+<!-- Consultant CTA -->
+<div class="cta-card">
+<div class="cta-icon">🤝</div>
+<div style="flex:1;">
+<h3>Ready to Transform Your Team?</h3>
+<p>
+          This diagnostic is your starting point. Our certified facilitators at Impact Consulting Network Sdn Bhd
+          can design a bespoke team development programme — from half-day workshops to 6-month transformation journeys —
+          tailored to your organisation's culture, industry, and goals.
+        </p>
+<div class="cta-features">
+<div class="cta-feat">✅ Certified Expert Facilitators</div>
+<div class="cta-feat">✅ Customised Workshop Design</div>
+<div class="cta-feat">✅ Pre &amp; Post Measurement</div>
+<div class="cta-feat">✅ Executive Coaching Available</div>
+<div class="cta-feat">✅ Group &amp; Team Programmes</div>
+</div>
+<div class="cta-buttons">
+<button class="btn btn-accent">📅 Book a Consultation</button>
+<button class="btn btn-ghost">📧 Email This Report</button>
+</div>
+</div>
+</div>
+<div class="report-footer">
+<strong>TeamPulse™</strong> is a proprietary diagnostic tool by <strong>Impact Consulting Network Sdn Bhd</strong>.<br/>
+      
+      This report is intended for HR and leadership use only. Results reflect individual perception at time of assessment.
+    </div>
+</div>
+</div>
+<script>
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+const QUESTIONS = [
+  { id:1,  text:"Team members are passionate and unguarded in their discussion of issues." },
+  { id:2,  text:"Team members call out one another's deficiencies or unproductive behaviours." },
+  { id:3,  text:"Team members know what their peers are working on and how they contribute to the collective good of the team." },
+  { id:4,  text:"Team members quickly and genuinely apologize to one another when they say or do something inappropriate or possibly damaging to the team." },
+  { id:5,  text:"Team members willingly make sacrifices (such as extra working hours) in their departments or areas of expertise for the good of the team." },
+  { id:6,  text:"Team members openly admit their weaknesses and mistakes." },
+  { id:7,  text:"Team meetings are compelling, not boring." },
+  { id:8,  text:"Team members leave meetings confident that their peers are completely committed to the decisions that were agreed on, even if they were in initial disagreement." },
+  { id:9,  text:"Morale is significantly affected by the failure to achieve team goals." },
+  { id:10, text:"During team meetings, the most important—and difficult—issues are put on the table to be resolved." },
+  { id:11, text:"Team members are deeply concerned about the prospect of letting down their peers." },
+  { id:12, text:"Team members know about one another's personal lives and are comfortable discussing them." },
+  { id:13, text:"Team members end discussions with clear and specific resolutions and action plans." },
+  { id:14, text:"Team members challenge one another about their plans and approaches." },
+  { id:15, text:"Team members are slow to seek credit for their own contributions, but quick to point out those of others." },
+];
+
+const DYSFUNCTIONS = [
+  {
+    id: 1, name: "Absence of Trust", icon: "🔒", color: "#dc2626",
+    statements: [4, 6, 12],
+    what: "Trust is the foundation of all team performance. Without it, team members are unwilling to be vulnerable — they hide weaknesses, avoid asking for help, and spend energy on self-protection rather than collective progress.",
+    impact: "Low trust creates a culture of guardedness and political behaviour. Team members second-guess each other's motives, meetings become performative, and real issues are never surfaced. This silently erodes productivity, innovation, and retention.",
+    actions: {
+      danger: [
+        "Facilitate a structured vulnerability-based trust exercise (e.g., personal histories, working genius profiles)",
+        "Introduce personality profiling (DiSC, MBTI, or Enneagram) to build mutual understanding and reduce misinterpretation",
+        "Establish explicit team norms around psychological safety — make it safe to say 'I don't know' or 'I made a mistake'",
+        "Schedule regular informal connection time (team lunches, virtual coffee chats) to build personal familiarity",
+        "Coach the team leader to model vulnerability first — share their own mistakes and limitations openly",
+        "Run a team offsite with structured personal sharing activities to accelerate trust-building"
+      ],
+      warn: [
+        "Continue and deepen existing team-building activities with more personal sharing elements",
+        "Introduce peer recognition programmes to reinforce positive team behaviours",
+        "Conduct structured peer feedback sessions to normalise open communication"
+      ],
+      ok: [
+        "Maintain current trust-building practices and celebrate team cohesion",
+        "Onboard new members with intentional trust-building activities to preserve culture"
+      ]
+    },
+    training: {
+      danger: { name: "Psychological Safety & Vulnerability-Based Trust", modules: ["Psychological Safety Workshop", "DiSC / MBTI Profiling", "Vulnerability Leadership Coaching", "Team Norms Design Lab"], desc: "A foundational programme to rebuild trust from the ground up through structured vulnerability exercises and shared understanding." },
+      warn: { name: "Trust Deepening Programme", modules: ["Peer Feedback Skills", "Team Cohesion Workshop", "Personal Histories Activity"], desc: "Targeted sessions to strengthen existing trust and create more authentic team connections." },
+      ok: { name: "Trust Maintenance & Onboarding", modules: ["New Member Integration", "Advanced Team Dynamics"], desc: "Sustain your strong trust culture and ensure new members are integrated effectively." }
+    },
+    timeline: { danger: "Immediate (0–30 days)", warn: "Short-term (30–60 days)", ok: "Ongoing" }
+  },
+  {
+    id: 2, name: "Fear of Conflict", icon: "⚡", color: "#d97706",
+    statements: [1, 7, 10],
+    what: "Healthy conflict — passionate, unfiltered debate about ideas — is essential for good decision-making. Fear of conflict causes teams to replace genuine debate with artificial harmony, where people agree on the surface but disengage underneath.",
+    impact: "When teams avoid conflict, critical issues go unresolved, mediocre ideas go unchallenged, and the best thinking never surfaces. Meetings become status updates rather than problem-solving sessions. Over time, disengagement and resentment build silently.",
+    actions: {
+      danger: [
+        "Train the team on the difference between productive ideological conflict and destructive personal conflict",
+        "Introduce structured debate formats in meetings — assign a 'devil's advocate' role to surface alternative views",
+        "Coach the team leader to actively mine for conflict: 'Does anyone see this differently?'",
+        "Create explicit team norms that make voicing dissent not just acceptable but expected",
+        "Use anonymous idea submission tools (e.g., Mentimeter, Slido) to surface concerns from quieter members",
+        "Debrief after difficult conversations to normalise and celebrate healthy disagreement"
+      ],
+      warn: [
+        "Encourage open dialogue by creating structured space for dissenting views in every meeting",
+        "Introduce the Thomas-Kilmann Conflict Mode Instrument to help team members understand their conflict styles",
+        "Recognise and reward team members who raise difficult issues constructively"
+      ],
+      ok: [
+        "Sustain healthy debate culture by continuing to model and reward constructive challenge",
+        "Periodically review meeting formats to ensure difficult topics are not being avoided"
+      ]
+    },
+    training: {
+      danger: { name: "Courageous Conversations & Constructive Conflict", modules: ["Constructive Conflict Training", "Courageous Conversations Workshop", "Meeting Facilitation Mastery", "Thomas-Kilmann Conflict Styles"], desc: "Equip your team to engage in the passionate, productive debates that drive better decisions and stronger outcomes." },
+      warn: { name: "Healthy Dialogue Skills", modules: ["Active Listening Skills", "Conflict Resolution Techniques", "Structured Debate Facilitation"], desc: "Build the skills to turn uncomfortable conversations into productive breakthroughs." },
+      ok: { name: "Advanced Facilitation", modules: ["Advanced Meeting Design", "Conflict Culture Maintenance"], desc: "Maintain your team's healthy conflict culture and continue developing facilitation excellence." }
+    },
+    timeline: { danger: "Immediate (0–30 days)", warn: "Short-term (30–60 days)", ok: "Ongoing" }
+  },
+  {
+    id: 3, name: "Lack of Commitment", icon: "🎯", color: "#ca8a04",
+    statements: [3, 8, 13],
+    what: "Commitment is about clarity and buy-in — not consensus. High-performing teams commit to decisions even when members disagree, because they trust that their voice was heard. Without this, ambiguity reigns and execution suffers.",
+    impact: "When team members leave meetings without clear commitment, decisions get revisited repeatedly, execution is inconsistent, and accountability becomes impossible. Teams waste enormous energy on re-litigating settled issues rather than moving forward.",
+    actions: {
+      danger: [
+        "Implement a clear decision-making framework (RACI, DACI, or RAPID) and train the team to use it consistently",
+        "End every meeting with an explicit 'commitment check': What did we decide? Who owns it? By when?",
+        "Introduce a 'disagree and commit' culture — make it explicit that team members can voice disagreement but must commit to the group decision",
+        "Use project management tools (Asana, Monday.com, Trello) to make commitments visible and trackable",
+        "Train leaders on how to cascade decisions clearly so the whole team understands the 'why' behind choices",
+        "Conduct a team alignment session to clarify shared goals, priorities, and non-negotiables"
+      ],
+      warn: [
+        "Improve meeting structure with clear agendas, decision logs, and action item tracking",
+        "Follow up on commitments consistently — make accountability a visible part of team culture",
+        "Clarify team goals and individual responsibilities to reduce ambiguity"
+      ],
+      ok: [
+        "Maintain strong decision-making practices and continue clear communication of team goals",
+        "Periodically review team commitments to ensure alignment as priorities evolve"
+      ]
+    },
+    training: {
+      danger: { name: "Decision-Making & Commitment Clarity", modules: ["Decision-Making Frameworks (RACI/DACI)", "Goal Alignment Workshop", "Project Management Fundamentals", "Meeting Effectiveness Masterclass"], desc: "Build the structures and habits that turn team discussions into clear, committed action." },
+      warn: { name: "Alignment & Accountability Structures", modules: ["Meeting Effectiveness", "Commitment Culture Workshop", "OKR Goal-Setting"], desc: "Strengthen the systems that ensure team decisions translate into consistent execution." },
+      ok: { name: "Strategic Planning & Alignment", modules: ["Advanced Strategic Planning", "Team Alignment Reviews"], desc: "Sustain your strong commitment culture and continue refining decision-making excellence." }
+    },
+    timeline: { danger: "Immediate (0–30 days)", warn: "Short-term (30–60 days)", ok: "Ongoing" }
+  },
+  {
+    id: 4, name: "Avoidance of Accountability", icon: "📋", color: "#7c3aed",
+    statements: [2, 11, 14],
+    what: "In high-performing teams, members hold each other accountable for behaviours and performance standards — not just the leader. Avoidance of accountability happens when team members are unwilling to call out peers who fall short, to avoid discomfort or conflict.",
+    impact: "When accountability is avoided, low performers are protected and high performers become resentful. Standards erode gradually. The team leader becomes the sole enforcer, creating bottlenecks and dependency. Over time, the best people leave.",
+    actions: {
+      danger: [
+        "Establish clear, visible performance standards that the whole team co-creates and owns",
+        "Train team members on peer-to-peer feedback skills — how to give and receive feedback constructively",
+        "Introduce regular team performance reviews (not just individual) where the team assesses collective progress",
+        "Coach leaders to address low performance promptly, fairly, and transparently",
+        "Reframe accountability as an act of care: 'I hold you accountable because I believe in your potential'",
+        "Create peer accountability partnerships — pair team members to check in on each other's commitments weekly"
+      ],
+      warn: [
+        "Strengthen feedback culture with structured check-ins and peer review sessions",
+        "Clarify team performance expectations and make them visible to all members",
+        "Introduce a team charter that includes accountability norms and consequences"
+      ],
+      ok: [
+        "Sustain strong accountability culture by recognising team members who hold themselves and others to high standards",
+        "Periodically review team norms to ensure accountability standards remain relevant"
+      ]
+    },
+    training: {
+      danger: { name: "Peer Accountability & Feedback Mastery", modules: ["Peer Feedback & Accountability Workshop", "Performance Coaching Skills", "Difficult Conversations Training", "Team Charter Design"], desc: "Build a culture where accountability is a shared team responsibility — not just a leadership function." },
+      warn: { name: "Feedback Culture Development", modules: ["Feedback Fundamentals", "Team Performance Reviews", "Accountability Partnerships"], desc: "Develop the skills and systems to make peer accountability a natural part of team life." },
+      ok: { name: "Advanced Coaching & Accountability", modules: ["Advanced Coaching Skills", "High-Performance Team Standards"], desc: "Sustain your accountability culture and develop coaching capabilities across the team." }
+    },
+    timeline: { danger: "Immediate (0–30 days)", warn: "Short-term (30–60 days)", ok: "Ongoing" }
+  },
+  {
+    id: 5, name: "Inattention to Results", icon: "📈", color: "#2563eb",
+    statements: [5, 9, 15],
+    what: "The ultimate dysfunction: team members prioritise individual status, departmental goals, or personal recognition over the collective results of the team. This happens when team success is not clearly defined, measured, or rewarded.",
+    impact: "When teams are inattentive to collective results, silos form, internal competition replaces collaboration, and the organisation's overall performance suffers. Individual contributors optimise for their own metrics at the expense of the team's shared mission.",
+    actions: {
+      danger: [
+        "Redefine team success metrics — make collective results the primary measure of performance, not just individual KPIs",
+        "Introduce team-level OKRs (Objectives & Key Results) that require genuine collaboration to achieve",
+        "Tie recognition and rewards to team outcomes, not just individual performance",
+        "Create a visible team scoreboard or dashboard to track progress toward shared goals in real time",
+        "Coach leaders to consistently reinforce a team-first mindset in every communication and decision",
+        "Conduct a team purpose session to reconnect members to the shared mission and why it matters"
+      ],
+      warn: [
+        "Align individual KPIs with team goals to reduce internal competition",
+        "Celebrate team achievements publicly and consistently",
+        "Review collective team results in every team meeting — not just individual updates"
+      ],
+      ok: [
+        "Maintain strong results-orientation by continuing to link individual contributions to team outcomes",
+        "Periodically refresh team goals to maintain motivation and collective focus"
+      ]
+    },
+    training: {
+      danger: { name: "Results-Driven Team Performance", modules: ["OKR Goal-Setting Workshop", "Team Performance Management", "Results-Driven Leadership", "Team Scoreboard Design"], desc: "Align your team around shared outcomes and build the systems that make collective success visible and rewarding." },
+      warn: { name: "KPI Alignment & Team Focus", modules: ["KPI Alignment Training", "Team Results Reviews", "Collective Recognition Design"], desc: "Strengthen the connection between individual effort and team outcomes." },
+      ok: { name: "Advanced Performance Strategy", modules: ["Strategic Performance Planning", "High-Performance Culture Design"], desc: "Sustain your results-focused culture and continue raising the bar for collective achievement." }
+    },
+    timeline: { danger: "Immediate (0–30 days)", warn: "Short-term (30–60 days)", ok: "Ongoing" }
+  }
+];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let userData = {};
+let answers = {};
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+function getStatus(score) { return score >= 8 ? 'ok' : score >= 6 ? 'warn' : 'danger'; }
+function getStatusLabel(score) {
+  if (score >= 8) return '✅ Team Strength';
+  if (score >= 6) return '⚠️ Needs Attention';
+  return '🚨 Critical Priority';
+}
+function getScoreClass(v) { return v===3?'sc-ok':v===2?'sc-warn':'sc-danger'; }
+function updateProgressBar() {
+  const n = Object.keys(answers).length;
+  document.getElementById('progress-bar').style.width = (n/15*100)+'%';
+  document.getElementById('progress-text').textContent = n+' / 15 answered';
+}
+function setScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ══════════════════════════════════════════
+// BUILD QUESTIONS
+// ══════════════════════════════════════════
+function buildQuestions() {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  DYSFUNCTIONS.forEach(dys => {
+    const wrap = document.createElement('div');
+    wrap.className = 'section-block';
+    const hdr = document.createElement('div');
+    hdr.className = 'section-header';
+    hdr.innerHTML = `<div class="section-num">${dys.id}</div><div><div class="section-title">${dys.name}</div><div class="section-desc">${dys.what.substring(0,90)}…</div></div>`;
+    wrap.appendChild(hdr);
+    const card = document.createElement('div');
+    card.className = 'questions-card';
+    dys.statements.forEach(qId => {
+      const q = QUESTIONS.find(x=>x.id===qId);
+      const item = document.createElement('div');
+      item.className = 'question-item';
+      item.innerHTML = `
+        <div class="q-num">${q.id}</div>
+        <div style="flex:1">
+          <div class="q-text">${q.text}</div>
+          <div class="rating-group">
+            ${[3,2,1].map(v=>`
+              <input type="radio" class="rating-option" name="q${q.id}" id="q${q.id}v${v}" value="${v}" onchange="recordAnswer(${q.id},${v})">
+              <label class="rating-label" for="q${q.id}v${v}">
+                <span class="val">${v}</span>
+                <span class="lbl">${v===3?'Usually':v===2?'Sometimes':'Rarely'}</span>
+              </label>`).join('')}
+          </div>
+        </div>`;
+      card.appendChild(item);
+    });
+    wrap.appendChild(card);
+    container.appendChild(wrap);
+  });
+}
+
+function recordAnswer(qId, val) {
+  answers[qId] = val;
+  updateProgressBar();
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function startAssessment() {
+  const name = document.getElementById('inp-name').value.trim();
+  const role = document.getElementById('inp-role').value.trim();
+  const dept = document.getElementById('inp-dept').value.trim();
+  const err = document.getElementById('welcome-error');
+  if (!name||!role||!dept) { err.style.display='block'; return; }
+  err.style.display='none';
+  userData = {
+    name, role, dept,
+    org: document.getElementById('inp-org').value.trim()||'—',
+    size: document.getElementById('inp-size').value||'—',
+    industry: document.getElementById('inp-industry').value||'—',
+    date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})
+  };
+  buildQuestions();
+  setScreen('screen-assessment');
+  updateProgressBar();
+}
+
+function goBack() { setScreen('screen-welcome'); }
+
+function submitAssessment() {
+  const unanswered = QUESTIONS.filter(q=>!answers[q.id]);
+  const err = document.getElementById('assess-error');
+  if (unanswered.length>0) {
+    err.style.display='block';
+    err.textContent=`⚠️ Please answer all questions. Missing: Q${unanswered.map(q=>q.id).join(', Q')}.`;
+    return;
+  }
+  err.style.display='none';
+  buildReport();
+  setScreen('screen-report');
+}
+
+function restartAssessment() {
+  answers={}; userData={};
+  ['inp-name','inp-role','inp-dept','inp-org'].forEach(id=>document.getElementById(id).value='');
+  ['inp-size','inp-industry'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('progress-bar').style.width='0%';
+  setScreen('screen-welcome');
+}
+
+// ══════════════════════════════════════════
+// BUILD REPORT
+// ══════════════════════════════════════════
+function buildReport() {
+  // Date
+  document.getElementById('report-date-line').textContent = 'Generated: '+userData.date;
+
+  // Meta
+  document.getElementById('report-meta').innerHTML = `
+    <div class="rmi"><div class="k">Respondent</div><div class="v">${userData.name}</div></div>
+    <div class="rmi"><div class="k">Role</div><div class="v">${userData.role}</div></div>
+    <div class="rmi"><div class="k">Department</div><div class="v">${userData.dept}</div></div>
+    <div class="rmi"><div class="k">Organisation</div><div class="v">${userData.org}</div></div>
+    <div class="rmi"><div class="k">Team Size</div><div class="v">${userData.size}</div></div>
+    <div class="rmi"><div class="k">Industry</div><div class="v">${userData.industry}</div></div>
+  `;
+
+  // Scores
+  const scores = DYSFUNCTIONS.map(dys => {
+    const total = dys.statements.reduce((s,qId)=>s+(answers[qId]||0),0);
+    const status = getStatus(total);
+    return {...dys, score:total, status};
+  });
+
+  const totalScore = scores.reduce((s,d)=>s+d.score,0);
+  const maxScore = 45;
+  const pct = Math.round((totalScore/maxScore)*100);
+  const overallStatus = pct>=75?'ok':pct>=55?'warn':'danger';
+  const ringColor = overallStatus==='ok'?'#16a34a':overallStatus==='warn'?'#d97706':'#dc2626';
+  const circumference = 2*Math.PI*60;
+  const dash = (pct/100)*circumference;
+
+  // Ring
+  document.getElementById('score-ring-el').innerHTML = `
+    <svg width="150" height="150" viewBox="0 0 150 150">
+      <circle cx="75" cy="75" r="60" fill="none" stroke="#e2e8f0" stroke-width="13"/>
+      <circle cx="75" cy="75" r="60" fill="none" stroke="${ringColor}" stroke-width="13"
+        stroke-dasharray="${dash} ${circumference}" stroke-linecap="round"/>
+    </svg>
+    <div class="ring-text">
+      <div class="ring-pct" style="color:${ringColor}">${pct}%</div>
+      <div class="ring-lbl">Health Score</div>
+    </div>`;
+
+  const verdictMap = {
+    ok: { cls:'verdict-ok', title:'🟢 Strong Team Foundation', text:`Your team scores ${pct}% overall — indicating a generally healthy team dynamic. While there may be specific areas to refine, the core foundations of trust, conflict, commitment, accountability, and results are largely in place. Focus on sustaining strengths and addressing any amber areas proactively.` },
+    warn: { cls:'verdict-warn', title:'🟡 Moderate Dysfunction Risk', text:`Your team scores ${pct}% overall — indicating moderate dysfunction risks that, if left unaddressed, could significantly impact performance. Some foundational elements are working, but key gaps exist. A structured intervention plan is recommended within the next 30–60 days.` },
+    danger: { cls:'verdict-danger', title:'🔴 Significant Dysfunction Detected', text:`Your team scores ${pct}% overall — indicating significant dysfunction that is likely already impacting performance, morale, and retention. Immediate, structured intervention is strongly recommended. The good news: with the right programme, teams can transform rapidly.` }
+  };
+  const v = verdictMap[overallStatus];
+  document.getElementById('exec-verdict-box').innerHTML = `<div class="exec-verdict-box ${v.cls}"><h4>${v.title}</h4><p>${v.text}</p></div>`;
+  document.getElementById('ring-verdict').innerHTML = `<span style="color:${ringColor};font-size:0.85rem;">${totalScore} / ${maxScore} points</span>`;
+
+  // Mini bars
+  document.getElementById('mini-bars').innerHTML = scores.map(dys=>{
+    const barPct = Math.round((dys.score/9)*100);
+    const barColor = dys.status==='ok'?'#16a34a':dys.status==='warn'?'#d97706':'#dc2626';
+    const scoreColor = dys.status==='ok'?'var(--success)':dys.status==='warn'?'var(--warning)':'var(--danger)';
+    return `<div class="mini-bar-row">
+      <div class="mini-bar-label">${dys.icon} ${dys.name}</div>
+      <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${barPct}%;background:${barColor}"></div></div>
+      <div class="mini-bar-score" style="color:${scoreColor}">${dys.score}/9</div>
+    </div>`;
+  }).join('');
+
+  // Dysfunction cards
+  const cardsContainer = document.getElementById('dysfunction-cards');
+  cardsContainer.innerHTML = '';
+  scores.forEach(dys => {
+    const barPct = Math.round((dys.score/9)*100);
+    const barColor = dys.status==='ok'?'#16a34a':dys.status==='warn'?'#d97706':'#dc2626';
+    const iconBg = dys.status==='ok'?'#dcfce7':dys.status==='warn'?'#fef3c7':'#fee2e2';
+    const badgeCls = dys.status==='ok'?'badge-ok':dys.status==='warn'?'badge-warn':'badge-danger';
+    const statusCls = dys.status==='ok'?'s-ok':dys.status==='warn'?'s-warn':'s-danger';
+
+    const stmtRows = dys.statements.map(qId=>{
+      const q = QUESTIONS.find(x=>x.id===qId);
+      const val = answers[qId];
+      const label = val===3?'Usually':val===2?'Sometimes':'Rarely';
+      return `<div class="stmt-row">
+        <div class="stmt-score ${getScoreClass(val)}">${val}</div>
+        <div class="stmt-text"><strong>Q${qId}:</strong> ${q.text}</div>
+        <div style="font-size:0.75rem;color:var(--muted);white-space:nowrap;margin-left:8px;">${label}</div>
+      </div>`;
+    }).join('');
+
+    const actionItems = dys.actions[dys.status].map(a=>`<li>${a}</li>`).join('');
+    const training = dys.training[dys.status];
+
+    const card = document.createElement('div');
+    card.className = 'dysfunction-card';
+    card.innerHTML = `
+      <div class="dc-header">
+        <div class="dc-icon" style="background:${iconBg}">${dys.icon}</div>
+        <div class="dc-title-wrap">
+          <div class="dc-title">Dysfunction ${dys.id}: ${dys.name}</div>
+          <div class="dc-subtitle">Statements assessed: Q${dys.statements.join(', Q')}</div>
+        </div>
+        <div class="dc-score-pill ${badgeCls}">${dys.score}/9</div>
+      </div>
+      <div class="dc-body">
+        <div class="score-bar-wrap"><div class="score-bar" style="width:${barPct}%;background:${barColor}"></div></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+          <div class="status-pill ${statusCls}">${getStatusLabel(dys.score)}</div>
+          <span style="font-size:0.8rem;color:var(--muted);">${barPct}% of maximum score</span>
+        </div>
+        <div class="dc-body-grid">
+          <div>
+            <div class="insight-box insight-what">
+              <h5>🔍 What This Means</h5>
+              <p>${dys.what}</p>
+            </div>
+            <div class="insight-box insight-impact">
+              <h5>⚠️ Business Impact</h5>
+              <p>${dys.impact}</p>
+            </div>
+          </div>
+          <div>
+            <div class="stmt-list">
+              <h5>Statement Breakdown</h5>
+              ${stmtRows}
+            </div>
+          </div>
+        </div>
+        <div class="insight-box insight-action">
+          <h5>💡 Recommended HR Actions</h5>
+          <ul class="action-list">${actionItems}</ul>
+        </div>
+        <div style="background:var(--light);border-radius:10px;padding:16px 18px;margin-top:14px;">
+          <div style="font-size:0.82rem;font-weight:700;color:var(--primary);margin-bottom:8px;">📚 Suggested Training: ${training.name}</div>
+          <div style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">${training.desc}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">${training.modules.map(m=>`<span style="background:var(--white);border:1px solid var(--border);border-radius:6px;padding:3px 10px;font-size:0.75rem;font-weight:600;color:var(--primary);">${m}</span>`).join('')}</div>
+        </div>
+      </div>`;
+    cardsContainer.appendChild(card);
+  });
+
+  // Priority table
+  const sorted = [...scores].sort((a,b)=>a.score-b.score);
+  const rankColors = ['#dc2626','#d97706','#ca8a04','#7c3aed','#2563eb'];
+  document.getElementById('priority-tbody').innerHTML = sorted.map((dys,i)=>{
+    const urgCls = dys.status==='danger'?'urg-danger':dys.status==='warn'?'urg-warn':'urg-ok';
+    const urgLabel = dys.status==='danger'?'🔴 Urgent':dys.status==='warn'?'🟡 Soon':'🟢 Maintain';
+    return `<tr>
+      <td><div class="rank-badge" style="background:${rankColors[i]}">${i+1}</div></td>
+      <td><strong>${dys.icon} ${dys.name}</strong></td>
+      <td><strong>${dys.score}/9</strong></td>
+      <td><span class="status-pill ${dys.status==='ok'?'s-ok':dys.status==='warn'?'s-warn':'s-danger'}" style="font-size:0.78rem;padding:3px 10px;">${getStatusLabel(dys.score)}</span></td>
+      <td style="font-size:0.85rem;">${dys.actions[dys.status][0]}</td>
+      <td><span class="ti-urgency ${urgCls}">${urgLabel}<br><span style="font-weight:400;font-size:0.68rem;">${dys.timeline[dys.status]}</span></span></td>
+    </tr>`;
+  }).join('');
+
+  // Training grid
+  document.getElementById('training-grid').innerHTML = sorted.map(dys=>{
+    const training = dys.training[dys.status];
+    const urgCls = dys.status==='danger'?'urg-danger':dys.status==='warn'?'urg-warn':'urg-ok';
+    const urgLabel = dys.status==='danger'?'🔴 Urgent':dys.status==='warn'?'🟡 Soon':'🟢 Maintain';
+    return `<div class="training-item">
+      <div class="ti-header">
+        <div class="ti-icon">${dys.icon}</div>
+        <div class="ti-name">${dys.name}</div>
+        <div class="ti-urgency ${urgCls}">${urgLabel}</div>
+      </div>
+      <div class="ti-desc">${training.desc}</div>
+      <div class="ti-modules">${training.modules.map(m=>`<span class="ti-module">${m}</span>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+</script>
+<script>
+/**
+ * TeamPulse™ Aggregation Engine v2.0
+ * Impact Consulting Network Sdn Bhd (iKON)
+ *
+ * Handles:
+ * - Response storage (localStorage per session/client)
+ * - Multi-respondent aggregation
+ * - Org-level score computation
+ * - Department breakdown
+ * - Email dispatch via EmailJS
+ */
+
+const TeamPulseEngine = (() => {
+
+  // ── STORAGE KEYS ──
+  const STORAGE_KEY = 'teampulse_responses';
+  const SESSION_KEY = 'teampulse_session';
+
+  // ── DYSFUNCTION MAP ──
+  const DYSFUNCTION_STATEMENTS = {
+    1: [4, 6, 12],   // Absence of Trust
+    2: [1, 7, 10],   // Fear of Conflict
+    3: [3, 8, 13],   // Lack of Commitment
+    4: [2, 11, 14],  // Avoidance of Accountability
+    5: [5, 9, 15],   // Inattention to Results
+  };
+
+  const DYSFUNCTION_NAMES = {
+    1: 'Absence of Trust',
+    2: 'Fear of Conflict',
+    3: 'Lack of Commitment',
+    4: 'Avoidance of Accountability',
+    5: 'Inattention to Results',
+  };
+
+  // ── HELPERS ──
+  function getStatus(score) {
+    if (score >= 8) return 'ok';
+    if (score >= 6) return 'warn';
+    return 'danger';
+  }
+
+  function getStatusLabel(score) {
+    if (score >= 8) return 'Strength';
+    if (score >= 6) return 'Needs Attention';
+    return 'Critical Priority';
+  }
+
+  function avg(arr) {
+    if (!arr.length) return 0;
+    return arr.reduce((a, b) => a + b, 0) / arr.length;
+  }
+
+  function round1(n) { return Math.round(n * 10) / 10; }
+
+  // ── GENERATE SESSION ID ──
+  function generateSessionId() {
+    return 'sess_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9);
+  }
+
+  // ── SAVE RESPONSE ──
+  function saveResponse(userData, answers, clientSlug) {
+    const all = getAllResponses();
+    const sessionId = generateSessionId();
+
+    // Compute individual scores
+    const dysfunctionScores = {};
+    for (const [dId, stmts] of Object.entries(DYSFUNCTION_STATEMENTS)) {
+      dysfunctionScores[dId] = stmts.reduce((s, qId) => s + (answers[qId] || 0), 0);
+    }
+    const totalScore = Object.values(dysfunctionScores).reduce((a, b) => a + b, 0);
+    const healthPct = Math.round((totalScore / 45) * 100);
+
+    const response = {
+      sessionId,
+      clientSlug: clientSlug || 'direct',
+      timestamp: new Date().toISOString(),
+      userData: { ...userData },
+      answers: { ...answers },
+      dysfunctionScores,
+      totalScore,
+      healthPct,
+    };
+
+    all.push(response);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+    localStorage.setItem(SESSION_KEY, sessionId);
+    return response;
+  }
+
+  // ── GET ALL RESPONSES ──
+  function getAllResponses() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch { return []; }
+  }
+
+  // ── GET RESPONSES BY CLIENT ──
+  function getResponsesByClient(clientSlug) {
+    return getAllResponses().filter(r => r.clientSlug === clientSlug);
+  }
+
+  // ── AGGREGATE ORG REPORT ──
+  function aggregateOrgReport(clientSlug) {
+    const responses = clientSlug ? getResponsesByClient(clientSlug) : getAllResponses();
+    if (!responses.length) return null;
+
+    const n = responses.length;
+
+    // Avg dysfunction scores
+    const dysfunctionAvg = {};
+    for (const dId of Object.keys(DYSFUNCTION_STATEMENTS)) {
+      const scores = responses.map(r => r.dysfunctionScores[dId] || 0);
+      dysfunctionAvg[dId] = round1(avg(scores));
+    }
+
+    // Overall
+    const totalAvg = round1(avg(responses.map(r => r.totalScore)));
+    const healthPctAvg = Math.round((totalAvg / 45) * 100);
+
+    // Department breakdown
+    const deptMap = {};
+    for (const r of responses) {
+      const dept = r.userData.dept || 'Unknown';
+      if (!deptMap[dept]) deptMap[dept] = [];
+      deptMap[dept].push(r);
+    }
+    const deptBreakdown = {};
+    for (const [dept, rList] of Object.entries(deptMap)) {
+      const deptDysAvg = {};
+      for (const dId of Object.keys(DYSFUNCTION_STATEMENTS)) {
+        deptDysAvg[dId] = round1(avg(rList.map(r => r.dysfunctionScores[dId] || 0)));
+      }
+      deptBreakdown[dept] = {
+        n: rList.length,
+        dysfunctionAvg: deptDysAvg,
+        totalAvg: round1(avg(rList.map(r => r.totalScore))),
+        healthPct: Math.round((avg(rList.map(r => r.totalScore)) / 45) * 100),
+      };
+    }
+
+    // Question-level averages
+    const questionAvg = {};
+    for (let q = 1; q <= 15; q++) {
+      const vals = responses.map(r => r.answers[q] || 0).filter(v => v > 0);
+      questionAvg[q] = vals.length ? round1(avg(vals)) : 0;
+    }
+
+    // Score distribution
+    const distribution = { ok: 0, warn: 0, danger: 0 };
+    for (const r of responses) {
+      distribution[getStatus(Math.round(r.totalScore / 5))]++;
+    }
+
+    // Sorted priorities
+    const priorities = Object.entries(dysfunctionAvg)
+      .map(([dId, score]) => ({
+        id: parseInt(dId),
+        name: DYSFUNCTION_NAMES[dId],
+        score,
+        status: getStatus(score),
+        statusLabel: getStatusLabel(score),
+      }))
+      .sort((a, b) => a.score - b.score);
+
+    return {
+      clientSlug,
+      n,
+      generatedAt: new Date().toISOString(),
+      dysfunctionAvg,
+      totalAvg,
+      healthPctAvg,
+      deptBreakdown,
+      questionAvg,
+      distribution,
+      priorities,
+      responses: responses.map(r => ({
+        sessionId: r.sessionId,
+        name: r.userData.name,
+        role: r.userData.role,
+        dept: r.userData.dept,
+        org: r.userData.org,
+        healthPct: r.healthPct,
+        timestamp: r.timestamp,
+      })),
+    };
+  }
+
+  // ── EXPORT CSV ──
+  function exportCSV(clientSlug) {
+    const responses = clientSlug ? getResponsesByClient(clientSlug) : getAllResponses();
+    if (!responses.length) return null;
+
+    const headers = [
+      'Session ID', 'Timestamp', 'Name', 'Role', 'Department', 'Organisation',
+      'Team Size', 'Industry',
+      'Q1','Q2','Q3','Q4','Q5','Q6','Q7','Q8','Q9','Q10','Q11','Q12','Q13','Q14','Q15',
+      'Trust Score', 'Conflict Score', 'Commitment Score', 'Accountability Score', 'Results Score',
+      'Total Score', 'Health %'
+    ];
+
+    const rows = responses.map(r => [
+      r.sessionId,
+      new Date(r.timestamp).toLocaleString('en-GB'),
+      r.userData.name || '',
+      r.userData.role || '',
+      r.userData.dept || '',
+      r.userData.org || '',
+      r.userData.size || '',
+      r.userData.industry || '',
+      ...Array.from({length:15}, (_,i) => r.answers[i+1] || ''),
+      r.dysfunctionScores[1] || '',
+      r.dysfunctionScores[2] || '',
+      r.dysfunctionScores[3] || '',
+      r.dysfunctionScores[4] || '',
+      r.dysfunctionScores[5] || '',
+      r.totalScore || '',
+      r.healthPct || '',
+    ]);
+
+    const csv = [headers, ...rows].map(row =>
+      row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')
+    ).join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `teampulse-responses-${clientSlug || 'all'}-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    return true;
+  }
+
+  // ── SEED DEMO DATA ──
+  function seedDemoData(clientSlug, count) {
+    const depts = ['Engineering','Sales','Operations','HR','Finance','Marketing','Product','Customer Success'];
+    const roles = ['Manager','Senior Executive','Executive','Director','Team Lead','Analyst','Specialist'];
+    const names = ['Ahmad Razif','Priya Nair','Lee Wei Ming','Siti Rahimah','David Tan','Nurul Ain',
+      'Rajesh Kumar','Farah Zulaikha','Kevin Loh','Amirah Zainudin','Jason Teh','Kavitha Pillai',
+      'Mohd Hafiz','Sarah Chen','Ravi Subramaniam','Nadia Ismail','Bryan Ong','Zulaikha Hamid'];
+
+    // Dept-based score tendencies (simulate realistic variance)
+    const deptTendency = {
+      'Engineering': [2.6, 2.7, 2.6, 2.5, 2.7],
+      'Finance': [2.4, 2.5, 2.6, 2.4, 2.5],
+      'Product': [2.1, 2.2, 2.3, 2.2, 2.3],
+      'HR': [1.9, 2.1, 2.2, 2.1, 2.3],
+      'Marketing': [1.8, 2.0, 2.1, 1.9, 2.2],
+      'Operations': [1.6, 1.8, 1.9, 1.7, 1.9],
+      'Customer Success': [1.5, 1.7, 1.8, 1.6, 1.9],
+      'Sales': [1.3, 1.5, 1.7, 1.4, 1.9],
+    };
+
+    const existing = getAllResponses().filter(r => r.clientSlug === clientSlug);
+    if (existing.length >= count) return existing.length;
+
+    const toAdd = count - existing.length;
+    for (let i = 0; i < toAdd; i++) {
+      const dept = depts[i % depts.length];
+      const tendency = deptTendency[dept] || [2, 2, 2, 2, 2];
+      const answers = {};
+
+      // Generate answers per dysfunction
+      const stmtOrder = [[4,6,12],[1,7,10],[3,8,13],[2,11,14],[5,9,15]];
+      stmtOrder.forEach((stmts, dIdx) => {
+        stmts.forEach(qId => {
+          const base = tendency[dIdx];
+          const val = Math.min(3, Math.max(1, Math.round(base + (Math.random() - 0.5) * 1.2)));
+          answers[qId] = val;
+        });
+      });
+
+      const userData = {
+        name: names[i % names.length] + (i >= names.length ? ' ' + Math.ceil(i/names.length) : ''),
+        role: roles[i % roles.length],
+        dept,
+        org: 'NovaTech Solutions',
+        size: '500+ members',
+        industry: 'Technology',
+      };
+
+      saveResponse(userData, answers, clientSlug);
+    }
+    return count;
+  }
+
+  // ── EMAIL VIA EMAILJS ──
+  // Requires EmailJS SDK loaded on page
+  async function sendAssessmentEmail({ toEmail, toName, clientName, assessmentName, link, expiryDate, customMessage, fromName }) {
+    if (typeof emailjs === 'undefined') {
+      return { success: false, error: 'EmailJS not loaded. Please configure email settings.' };
+    }
+    try {
+      await emailjs.send(
+        window.EMAILJS_SERVICE_ID || 'service_ikon',
+        window.EMAILJS_TEMPLATE_ID || 'template_assessment',
+        {
+          to_email: toEmail,
+          to_name: toName || 'Team',
+          from_name: fromName || 'iKON — Impact Consulting Network',
+          client_name: clientName,
+          assessment_name: assessmentName,
+          assessment_link: link,
+          expiry_date: expiryDate,
+          custom_message: customMessage || 'Please take 5 minutes to complete this confidential team assessment.',
+          reply_to: window.EMAILJS_REPLY_TO || 'admin@ikon-consulting.com',
+        }
+      );
+      return { success: true };
+    } catch (err) {
+      return { success: false, error: err.text || err.message || 'Email send failed' };
+    }
+  }
+
+  // ── CLEAR DATA ──
+  function clearClientData(clientSlug) {
+    const all = getAllResponses().filter(r => r.clientSlug !== clientSlug);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+  }
+
+  function clearAllData() {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(SESSION_KEY);
+  }
+
+  // ── GET CLIENT SLUG FROM URL ──
+  function getClientSlugFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('client') || params.get('s') || null;
+  }
+
+  // ── PUBLIC API ──
+  return {
+    saveResponse,
+    getAllResponses,
+    getResponsesByClient,
+    aggregateOrgReport,
+    exportCSV,
+    seedDemoData,
+    sendAssessmentEmail,
+    clearClientData,
+    clearAllData,
+    getClientSlugFromURL,
+    getStatus,
+    getStatusLabel,
+    DYSFUNCTION_NAMES,
+    DYSFUNCTION_STATEMENTS,
+  };
+})();
+
+// Make available globally
+window.TeamPulseEngine = TeamPulseEngine;
+</script>
+<script>
+// ── ENGINE INTEGRATION ──
+// Read client slug from URL: ?client=novatech-q2 or ?s=novatech-q2
+const CLIENT_SLUG = TeamPulseEngine.getClientSlugFromURL() || 'direct';
+
+// Pre-fill org name if passed via URL
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const orgParam = params.get('org');
+  const msgParam = params.get('msg');
+  if (orgParam) {
+    const orgEl = document.getElementById('inp-org');
+    if (orgEl) { orgEl.value = decodeURIComponent(orgParam); orgEl.readOnly = true; }
+  }
+  if (msgParam) {
+    // Inject custom welcome message below subtitle
+    const sub = document.querySelector('.hero-sub');
+    if (sub) {
+      const msgDiv = document.createElement('div');
+      msgDiv.style.cssText = 'background:rgba(232,160,32,0.12);border:1px solid rgba(232,160,32,0.3);border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:0.92rem;color:#fff;line-height:1.6;';
+      msgDiv.innerHTML = '💬 ' + decodeURIComponent(msgParam);
+      sub.parentNode.insertBefore(msgDiv, sub.nextSibling);
+    }
+  }
+})();
+
+// Override submitAssessment to also save via engine
+const _origSubmit = submitAssessment;
+submitAssessment = function() {
+  const unanswered = QUESTIONS.filter(q => !answers[q.id]);
+  const err = document.getElementById('assess-error');
+  if (unanswered.length > 0) {
+    err.style.display = 'block';
+    err.textContent = `⚠️ Please answer all questions. Missing: Q${unanswered.map(q=>q.id).join(', Q')}.`;
+    return;
+  }
+  err.style.display = 'none';
+
+  // Save to engine
+  try {
+    TeamPulseEngine.saveResponse(userData, answers, CLIENT_SLUG);
+  } catch(e) { console.warn('Engine save failed:', e); }
+
+  buildReport();
+  setScreen('screen-report');
+};
+</script>
+</body>
+</html>
